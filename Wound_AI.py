@@ -11,27 +11,10 @@ import pandas as pd
 import os
 
 # Path to your CSV file (ensure this is the correct path)
-labels_csv_path = 'C:/Users/Rishi/Wound_AI/labels.csv'  # Replace with the actual path to your CSV
-
-# Print the path to verify it's correct
-print(f"File path: {labels_csv_path}")
-
-# Check if the file exists
-if not os.path.exists(labels_csv_path):
-    print(f"Error: The file does not exist at the path: {labels_csv_path}")
-else:
-    try:
-        # Try reading the CSV
-        labels_df = pd.read_csv(labels_csv_path)
-        print("CSV loaded successfully!")
-        print(labels_df.head())  # Print the first few rows of the dataframe to confirm
-
-    except Exception as e:
-        print(f"An error occurred while reading the CSV file: {e}")
 
 # Load the labels from CSV
-#labels_csv_path = "C:/Users/Rishi/Wound_AI/labels.csv"
-#labels_df = pd.read_csv(labels_csv_path)
+labels_csv_path = "C:/Users/Rishi/Wound_AI/labels.csv"
+labels_df = pd.read_csv(labels_csv_path)
 class_labels = labels_df['label'].unique()
 
 # Load the TensorFlow Lite model
