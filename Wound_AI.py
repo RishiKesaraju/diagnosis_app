@@ -105,6 +105,32 @@ def preprocess_image(image_path, target_size=(224, 224)):
     )
     
     return predicted_label, completion.choices[0].message.content
+def get_wound(image_path, interpreter, class_labels):
+    # Preprocess the image
+    img_array = preprocess_image(image_path)
+    
+    # Get input details from the model
+    input_details = interpreter.get_input_details()
+    output_details = interpreter.get_output_details()
+    
+    # Set the input tensor
+    interpreter.set_tensor(input_details[0]['index'], img_array)
+    
+    # Run inference
+    interpreter.invoke()
+    
+    # Get output data
+    output_data = interpreter.get_tensor(output_details[0]['index'])
+    
+    # Get the predicted label
+    predicted_index = np.argmax(output_data)  # Find the index of the max output value
+    predicted_label = class_labels[predicted_index]  # Get the label from class_labels
+    
+    # Call GPT-3.5 for treatment recommendation (this can be customized)
+    treatment = "Some treatment recommendation for the wound"  # You can customize this logic
+    
+    # Return prediction and treatment as a tuple
+    return predicted_label, treatment
 
 # Function to interact with the chatbot
 def chat_with_bot(user_message):
