@@ -52,14 +52,17 @@ def load_tflite_model(model_path):
         return None
 
 # Load the model with the path
+# Load the model and ensure the interpreter is valid
 interpreter = load_tflite_model(tflite_model_path)
 
+# Check if the interpreter is loaded successfully
 if interpreter is None:
     print("Failed to load the TFLite model.")
+else:
+    input_details = interpreter.get_input_details()
+    output_details = interpreter.get_output_details()
+    print("Model loaded successfully!")
 
-# Get input and output tensor details from the interpreter
-input_details = interpreter.get_input_details()
-output_details = interpreter.get_output_details()
 
 # Function to process the wound image and generate predictions
 def get_wound(image_path, interpreter, class_labels):
