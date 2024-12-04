@@ -37,14 +37,25 @@ else:
     class_labels = None
 # Load the TensorFlow Lite model
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
-
+if os.path.exists(tflite_model_path):
+    interpreter = load_tflite_model(tflite_model_path)
+else:
+    print(f"Error: The model file '{tflite_model_path}' does not exist.")
 # Function to load and allocate the TFLite model
 def load_tflite_model(model_path):
-    interpreter = tf.lite.Interpreter(model_path=model_path)
-    interpreter.allocate_tensors()
-    return interpreter
+    try:
+        interpreter = tf.lite.Interpreter(model_path=model_path)
+        interpreter.allocate_tensors()
+        return interpreter
+    except Exception as e:
+        print(f"Error loading TensorFlow Lite model: {e}")
+        return None
 
+# Load the model with the path
 interpreter = load_tflite_model(tflite_model_path)
+
+if interpreter is None:
+    print("Failed to load the TFLite model.")
 
 # Get input and output tensor details from the interpreter
 input_details = interpreter.get_input_details()
