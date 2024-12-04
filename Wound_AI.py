@@ -65,11 +65,23 @@ else:
 
 
 # Function to process the wound image and generate predictions
-def get_wound(image_path, interpreter, class_labels):
-    img = load_img(image_path, target_size=(224, 224))  # Resize the image to the required size
-    img_array = img_to_array(img)
-    img_array = np.expand_dims(img_array, axis=0)  # Add batch dimension
-    img_array = img_array.astype(np.float32) / 255.0  # Normalize the image if required
+def preprocess_image(image_path, target_size=(224, 224)):
+    # Open the image
+    img = Image.open(image_path)
+    
+    # Resize image to the target size
+    img = img.resize(target_size)
+    
+    # Convert image to numpy array
+    img_array = np.array(img)
+    
+    # Normalize the image data (if required)
+    img_array = img_array / 255.0  # Normalize to [0, 1]
+    
+    # Add batch dimension (model expects batch size)
+    img_array = np.expand_dims(img_array, axis=0)  # Shape becomes (1, 224, 224, 3)
+    
+    return img_array.astype(np.float32)  # Ensure it's the right data type # Normalize the image if required
     
     # Set the input tensor
     interpreter.set_tensor(input_details[0]['index'], img_array)
