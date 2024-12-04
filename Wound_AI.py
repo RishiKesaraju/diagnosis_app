@@ -41,11 +41,20 @@ def load_tflite_model(model_path):
     try:
         interpreter = tf.lite.Interpreter(model_path=model_path)
         interpreter.allocate_tensors()
+        print("Model loaded successfully!")
         return interpreter
     except Exception as e:
         print(f"Error loading TensorFlow Lite model: {e}")
         return None
 
+# Test model loading
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
+interpreter = load_tflite_model(tflite_model_path)
+
+if interpreter is None:
+    print("Model could not be loaded. Check the path and file.")
+else:
+    print("Model loaded successfully!")
 
 # Load the TensorFlow Lite model (ensure model exists)
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
