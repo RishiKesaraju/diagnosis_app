@@ -176,6 +176,7 @@ if tab == "Diagnosis":
             with st.spinner("Processing image..."):
                 prediction, treatment = get_wound(image_path, interpreter, class_labels)
 
+
             # Display results after processing
             st.success(f"**Diagnosis:** {prediction}")
             st.subheader("Recommended Treatment")
