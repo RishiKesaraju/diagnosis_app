@@ -14,24 +14,31 @@ import os
 labels_csv_path = "C:/Users/Rishi/Wound_AI/labels.csv"
 
 # Check if the file exists
+import pandas as pd
+import os
+
+# Check if the CSV file exists
 if os.path.exists(labels_csv_path):
     try:
         labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
     except UnicodeDecodeError:
         # Try a different encoding if utf-8 fails
         labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
+
+    # Check if labels_df is a valid DataFrame
+    if isinstance(labels_df, pd.DataFrame):
+        # Check if 'label' column exists
+        if 'label' in labels_df.columns:
+            class_labels = labels_df['label'].unique()
+        else:
+            print("Error: 'label' column not found in the DataFrame.")
+            class_labels = None  # Assign None or handle as needed
+    else:
+        print("Error: labels_df is not a valid DataFrame.")
+        class_labels = None
 else:
     print(f"Error: The file '{labels_csv_path}' does not exist.")
-# Check if the 'label' column exists in the DataFrame
-# Check if the 'label' column exists in the DataFrame
-if 'label' in labels_df.columns:
-    class_labels = labels_df['label'].unique()
-else:
-    print("Error: 'label' column not found in the DataFrame.")
-    class_labels = None  # Assign None or handle the error as needed
-
-
-
+    class_labels = None
 # Load the TensorFlow Lite model
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
 
