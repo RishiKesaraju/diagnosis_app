@@ -13,8 +13,8 @@ import os
 # Path to your CSV file (ensure this is the correct path)
 
 # Load the labels from CSV
-labels_csv_path = "C:/Users/Rishi/Wound_AI/labels.csv"
-labels_df = pd.read_csv(labels_csv_path)
+labels = "C:/Users/Rishi/Wound_AI/labels.csv"
+labels_df = pd.read_csv(labels, encoding='utf-8')
 class_labels = labels_df['label'].unique()
 
 # Load the TensorFlow Lite model
