@@ -23,11 +23,13 @@ if os.path.exists(labels_csv_path):
 else:
     print(f"Error: The file '{labels_csv_path}' does not exist.")
 # Check if the 'label' column exists in the DataFrame
+# Check if the 'label' column exists in the DataFrame
 if 'label' in labels_df.columns:
     class_labels = labels_df['label'].unique()
 else:
     print("Error: 'label' column not found in the DataFrame.")
-    class_labels = []  # Assign an empty list or handle the error as needed
+    class_labels = None  # Assign None or handle the error as needed
+
 
 
 # Load the TensorFlow Lite model
