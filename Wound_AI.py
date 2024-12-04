@@ -106,13 +106,20 @@ def preprocess_image(image_path, target_size=(224, 224)):
     
     return predicted_label, completion.choices[0].message.content
 def get_wound(image_path, interpreter, class_labels):
+    # Ensure the interpreter is properly initialized
+    if not interpreter:
+        raise ValueError("Interpreter is not initialized")
+
     # Preprocess the image
     img_array = preprocess_image(image_path)
     
+    # Allocate tensors if not already done
+    interpreter.allocate_tensors()
+
     # Get input details from the model
     input_details = interpreter.get_input_details()
     output_details = interpreter.get_output_details()
-    
+
     # Set the input tensor
     interpreter.set_tensor(input_details[0]['index'], img_array)
     
