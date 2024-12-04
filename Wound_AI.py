@@ -3,46 +3,65 @@ from PIL import Image
 import tensorflow as tf
 from keras.utils import load_img, img_to_array
 import numpy as np
+from openai import OpenAI
 import pandas as pd
 import os
-from openai import OpenAI
+
 
 # Path to your CSV file (ensure this is the correct path)
-labels_csv_path = "./labels.csv"  # Update this path according to your setup
 
 # Load the labels from CSV
-def load_class_labels(labels_csv_path):
-    if os.path.exists(labels_csv_path):
-        try:
-            labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
-            if 'label' in labels_df.columns:
-                return labels_df['label'].unique()
-            else:
-                st.error("Error: 'label' column not found in the DataFrame.")
-                return None
-        except UnicodeDecodeError:
-            st.error("Error reading CSV file with utf-8 encoding. Trying ISO-8859-1.")
-            return pd.read_csv(labels_csv_path, encoding='ISO-8859-1')['label'].unique()
-    else:
-        st.error(f"Error: The file '{labels_csv_path}' does not exist.")
-        return None
+labels_csv_path = "./labels.csv"  # Update this path according to your setup
 
-class_labels = load_class_labels(labels_csv_path)
+# Check if file exists before attempting to read
+if os.path.exists(labels_csv_path):
+    try:
+        labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
+    except UnicodeDecodeError:
+        # Try a different encoding if utf-8 fails
+        labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
+
+    # Check if the dataframe is valid
+    if isinstance(labels_df, pd.DataFrame):
+        # Check if 'label' column exists
+        if 'label' in labels_df.columns:
+            class_labels = labels_df['label'].unique()
+        else:
+            print("Error: 'label' column not found in the DataFrame.")
+            class_labels = None
+    else:
+        print("Error: labels_df is not a valid DataFrame.")
+        class_labels = None
+else:
+    print(f"Error: The file '{labels_csv_path}' does not exist.")
+    class_labels = None
 
 # Function to load and allocate the TFLite model
 def load_tflite_model(model_path):
     try:
         interpreter = tf.lite.Interpreter(model_path=model_path)
         interpreter.allocate_tensors()
-        st.success("Model loaded successfully!")
         return interpreter
     except Exception as e:
-        st.error(f"Error loading TensorFlow Lite model: {e}")
+        print(f"Error loading TensorFlow Lite model: {e}")
         return None
 
-# Check if model file exists
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
-interpreter = load_tflite_model(tflite_model_path) if os.path.exists(tflite_model_path) else None
+
+# Load the TensorFlow Lite model (ensure model exists)
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
+if os.path.exists(tflite_model_path):
+    interpreter = load_tflite_model(tflite_model_path)
+else:
+    print(f"Error: The model file '{tflite_model_path}' does not exist.")
+    interpreter = None
+
+
+# Check if the interpreter is loaded successfully
+if interpreter is None:
+    print("Failed to load the TFLite model.")
+else:
+    print("Model loaded successfully!")
+
 
 # Function to preprocess the wound image and generate predictions
 def preprocess_image(image_path, target_size=(224, 224)):
@@ -63,7 +82,9 @@ def preprocess_image(image_path, target_size=(224, 224)):
     
     return img_array.astype(np.float32)  # Ensure it's the right data type
 
+
 def get_wound(image_path, interpreter, class_labels):
+    # Ensure the interpreter is properly initialized
     if not interpreter:
         raise ValueError("Interpreter is not initialized")
 
@@ -91,7 +112,7 @@ def get_wound(image_path, interpreter, class_labels):
     predicted_label = class_labels[predicted_index]  # Get the label from class_labels
     
     # GPT-3.5 integration for initial wound diagnosis and treatment
-    client = OpenAI(api_key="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")  # Replace with your actual API key
+    client = OpenAI(api_key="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")
     completion = client.chat.completions.create(
         model="gpt-3.5-turbo",
         messages=[ 
@@ -101,6 +122,20 @@ def get_wound(image_path, interpreter, class_labels):
     )
     
     return predicted_label, completion.choices[0].message.content
+
+
+# Function to interact with the chatbot
+def chat_with_bot(user_message):
+    client = OpenAI(api_key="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")
+    completion = client.chat.completions.create(
+        model="gpt-3.5-turbo",
+        messages=[ 
+            {"role": "system", "content": "You are a medical assistant that will answer additional questions about the wound diagnosis."},
+            {"role": "user", "content": user_message}
+        ]
+    )
+    return completion.choices[0].message.content
+
 
 # Streamlit App Layout and Aesthetics
 st.set_page_config(page_title="AI Wound Diagnosis", layout="centered", initial_sidebar_state="expanded")
@@ -133,14 +168,11 @@ if tab == "Diagnosis":
             # Add spinner for loading indication
             with st.spinner("Processing image..."):
                 if interpreter:
-                    try:
-                        prediction, treatment = get_wound(image_path, interpreter, class_labels)
-                        # Display results after processing
-                        st.success(f"**Diagnosis:** {prediction}")
-                        st.subheader("Recommended Treatment")
-                        st.write(treatment)
-                    except Exception as e:
-                        st.error(f"Error during inference: {e}")
+                    prediction, treatment = get_wound(image_path, interpreter, class_labels)
+                    # Display results after processing
+                    st.success(f"**Diagnosis:** {prediction}")
+                    st.subheader("Recommended Treatment")
+                    st.write(treatment)
                 else:
                     st.error("Failed to load the model or perform inference.")
     
