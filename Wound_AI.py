@@ -20,24 +20,31 @@ import os
 # Check if the CSV file exists
 if os.path.exists(labels_csv_path):
     try:
+        # Try reading the CSV file with UTF-8 encoding
         labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
     except UnicodeDecodeError:
-        # Try a different encoding if utf-8 fails
+        # If UTF-8 fails, try ISO-8859-1 encoding
+        print("Warning: UTF-8 encoding failed. Trying ISO-8859-1 encoding...")
         labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
-
-    # Check if labels_df is a valid DataFrame
-    if isinstance(labels_df, pd.DataFrame):
-        # Check if 'label' column exists
-        if 'label' in labels_df.columns:
-            class_labels = labels_df['label'].unique()
-        else:
-            print("Error: 'label' column not found in the DataFrame.")
-            class_labels = None  # Assign None or handle as needed
-    else:
-        print("Error: labels_df is not a valid DataFrame.")
-        class_labels = None
+    except Exception as e:
+        # Catch any other exceptions and print an error
+        print(f"Error reading the file: {e}")
+        labels_df = None
 else:
+    # If the file does not exist, print an error
     print(f"Error: The file '{labels_csv_path}' does not exist.")
+    labels_df = None
+
+# Check if the DataFrame was loaded successfully
+if labels_df is not None and isinstance(labels_df, pd.DataFrame):
+    # Check if 'label' column exists
+    if 'label' in labels_df.columns:
+        class_labels = labels_df['label'].unique()
+    else:
+        print("Error: 'label' column not found in the DataFrame.")
+        class_labels = None  # Assign None or handle as needed
+else:
+    print("Error: labels_df is not a valid DataFrame.")
     class_labels = None
 # Load the TensorFlow Lite model
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
