@@ -12,7 +12,16 @@ import os
 
 # Load the labels from CSV
 labels_csv_path = "C:/Users/Rishi/Wound_AI/labels.csv"
-labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
+
+# Check if the file exists
+if os.path.exists(labels_csv_path):
+    try:
+        labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
+    except UnicodeDecodeError:
+        # Try a different encoding if utf-8 fails
+        labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
+else:
+    print(f"Error: The file '{labels_csv_path}' does not exist.")
 class_labels = labels_df['label'].unique()
 
 # Load the TensorFlow Lite model
