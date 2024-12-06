@@ -28,11 +28,11 @@ else:
     class_labels = None
 
 # Load TFLite model
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
 if os.path.exists(tflite_model_path):
     try:
         interpreter = tf.lite.Interpreter(model_path=tflite_model_path)
-        interpreter.allocate_tensors()
+        interpreter.allocate_tensors() 
     except Exception as e:
         print(f"Error loading TensorFlow Lite model: {e}")
         interpreter = None
@@ -41,7 +41,8 @@ else:
     interpreter = None
 
 if interpreter is None:
-    print("Failed to load the TFLite model.")
+    st.error("Failed to load the TFLite model.") 
+    st.stop()  # Stop the app if model loading fails
 
 # Preprocess image
 def preprocess_image(image_path, target_size=(224, 224)):
@@ -70,6 +71,7 @@ def get_wound(image_path, interpreter, class_labels):
         interpreter.invoke()
     except Exception as e:
         print(f"Error during inference: {e}")
+        st.error("Inference failed. Please check model and input data.")
         return None, None
 
     # Get output data
@@ -132,3 +134,10 @@ if tab == "Diagnosis":
             st.write(f"- {label}")
     st.markdown("---")
     st.write("This project was developed by **Rishi** as part of ongoing research in AI-driven medical assistance.")
+
+# ... (Other tabs: About the Product, Research Paper, Chatbot)
+
+# Remember to replace:
+#   - "./labels.csv" with the actual path to your labels.csv file
+#   - "C:/Users/Rishi/Wound_AI/model_optimized.tflite" with the actual path to your model file
+#   - "YOUR_OPENAI_API_KEY" with your actual OpenAI API key
