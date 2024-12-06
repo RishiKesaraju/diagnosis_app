@@ -1,47 +1,4 @@
-import streamlit as st
-from PIL import Image
-import tensorflow as tf
-from keras.utils import load_img, img_to_array
-import numpy as np
-from openai import OpenAI
-import pandas as pd
-import os
-# Path to your CSV file (ensure this is the correct path)
-# Load the labels from CSV
-labels_csv_path = "./labels.csv"  # Update this path according to your setup
-# Check if file exists before attempting to read
-if os.path.exists(labels_csv_path):
-    try:
-        labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
-    except UnicodeDecodeError:
-        # Try a different encoding if utf-8 fails
-        labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
-    # Check if the dataframe is valid
-    if isinstance(labels_df, pd.DataFrame):
-        # Check if 'label' column exists
-        if 'label' in labels_df.columns:
-            class_labels = labels_df['label'].unique()
-        else:
-            print("Error: 'label' column not found in the DataFrame.")
-            class_labels = None
-    else:
-        print("Error: labels_df is not a valid DataFrame.")
-        class_labels = None
-else:
-    print(f"Error: The file '{labels_csv_path}' does not exist.")
-    class_labels = None
-# Function to load and allocate the TFLite model
-def load_tflite_model(model_path):
-    try:
-        interpreter = tf.lite.Interpreter(model_path=model_path)
-        interpreter.allocate_tensors()
-        return interpreter
-    except Exception as e:
-        print(f"Error loading TensorFlow Lite model: {e}")
-        return None
-# Load the TensorFlow Lite model (ensure model exists)
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
-if os.path.exists(tflite_model_path):
+
     interpreter = load_tflite_model(tflite_model_path)
 else:
     print(f"Error: The model file '{tflite_model_path}' does not exist.")
@@ -80,9 +37,9 @@ def get_wound(image_path, interpreter, class_labels):
     # Run inference
     interpreter.invoke()
     # Get output data
-    predictions = interpreter.get_tensor(output_details[0]['index'])[0]
+    output_data = interpreter.get_tensor(output_details[0]['index'])
     # Get the predicted label
-    predicted_index = np.argmax(predictions)  # Find the index of the max output value
+    predicted_index = np.argmax(output_data)  # Find the index of the max output value
     predicted_label = class_labels[predicted_index]  # Get the label from class_labels
     # GPT-3.5 integration for initial wound diagnosis and treatment
     client = OpenAI(api_key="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")
@@ -117,10 +74,11 @@ if tab == "Diagnosis":
     col1, col2 = st.columns([2, 1])
     with col1:
         # Image uploader
-uploaded_image = st.file_uploader("Choose an image", type=["jpg", "png", "jpeg"])
-if uploaded_image is not None:
-    image_path = uploaded_image.name
-    # Do something with the uploaded image
+        uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
+        if uploaded_image is not None:
+            # Display uploaded image
+            image = Image.open(uploaded_image)
+            st.image(image, caption='Uploaded Image', use_column_width=True)
             # Save uploaded image to disk temporarily
             image_path = "temp_image.jpg"
             with open(image_path, "wb") as f:
