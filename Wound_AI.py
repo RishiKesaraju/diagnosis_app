@@ -80,9 +80,9 @@ def get_wound(image_path, interpreter, class_labels):
     # Run inference
     interpreter.invoke()
     # Get output data
-    output_data = interpreter.get_tensor(output_details[0]['index'])
+    predictions = interpreter.get_tensor(output_details[0]['index'])[0]
     # Get the predicted label
-    predicted_index = np.argmax(output_data)  # Find the index of the max output value
+    predicted_index = np.argmax(predictions)  # Find the index of the max output value
     predicted_label = class_labels[predicted_index]  # Get the label from class_labels
     # GPT-3.5 integration for initial wound diagnosis and treatment
     client = OpenAI(api_key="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")
