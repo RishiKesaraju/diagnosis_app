@@ -45,6 +45,12 @@ def load_tflite_model(model_path):
     except Exception as e:
         print(f"Error loading TensorFlow Lite model: {e}")
         return None
+try:
+    interpreter = tf.lite.Interpreter(model_path="model_optimized.tflite")
+    interpreter.allocate_tensors()
+    print("Model loaded successfully!")
+except Exception as e:
+    print(f"Error: {e}")
 
 
 # Load the TensorFlow Lite model (ensure model exists)
