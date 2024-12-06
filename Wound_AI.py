@@ -1,4 +1,47 @@
-
+import streamlit as st
+from PIL import Image
+import tensorflow as tf
+from keras.utils import load_img, img_to_array
+import numpy as np
+from openai import OpenAI
+import pandas as pd
+import os
+# Path to your CSV file (ensure this is the correct path)
+# Load the labels from CSV
+labels_csv_path = "./labels.csv"  # Update this path according to your setup
+# Check if file exists before attempting to read
+if os.path.exists(labels_csv_path):
+    try:
+        labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
+    except UnicodeDecodeError:
+        # Try a different encoding if utf-8 fails
+        labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
+    # Check if the dataframe is valid
+    if isinstance(labels_df, pd.DataFrame):
+        # Check if 'label' column exists
+        if 'label' in labels_df.columns:
+            class_labels = labels_df['label'].unique()
+        else:
+            print("Error: 'label' column not found in the DataFrame.")
+            class_labels = None
+    else:
+        print("Error: labels_df is not a valid DataFrame.")
+        class_labels = None
+else:
+    print(f"Error: The file '{labels_csv_path}' does not exist.")
+    class_labels = None
+# Function to load and allocate the TFLite model
+def load_tflite_model(model_path):
+    try:
+        interpreter = tf.lite.Interpreter(model_path=model_path)
+        interpreter.allocate_tensors()
+        return interpreter
+    except Exception as e:
+        print(f"Error loading TensorFlow Lite model: {e}")
+        return None
+# Load the TensorFlow Lite model (ensure model exists)
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
+if os.path.exists(tflite_model_path):
     interpreter = load_tflite_model(tflite_model_path)
 else:
     print(f"Error: The model file '{tflite_model_path}' does not exist.")
