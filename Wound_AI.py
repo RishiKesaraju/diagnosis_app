@@ -37,7 +37,7 @@ else:
     class_labels = None
 
 # Function to load and allocate the TFLite model
-def load_tflite_model(model_path):
+def load_tflite_model(tflite_model_path):
     interpreter = tf.lite.Interpreter(tflite_model_path)
     interpreter.allocate_tensors()
     return interpreter
