@@ -117,7 +117,7 @@ if tab == "Diagnosis":
     col1, col2 = st.columns([2, 1])
     with col1:
         # Image uploader
-      uploaded_image = st.file_uploader("Choose an image", type=["jpg", "png", "jpeg"])
+uploaded_image = st.file_uploader("Choose an image", type=["jpg", "png", "jpeg"])
 if uploaded_image is not None:
     image_path = uploaded_image.name
     # Do something with the uploaded image
