@@ -6,15 +6,19 @@ import numpy as np
 from openai import OpenAI
 import pandas as pd
 import os
-
-# Load labels from CSV
-labels_csv_path = "./labels.csv"
+# Path to your CSV file (ensure this is the correct path)
+# Load the labels from CSV
+labels_csv_path = "./labels.csv"  # Update this path according to your setup
+# Check if file exists before attempting to read
 if os.path.exists(labels_csv_path):
     try:
         labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
     except UnicodeDecodeError:
+        # Try a different encoding if utf-8 fails
         labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
+    # Check if the dataframe is valid
     if isinstance(labels_df, pd.DataFrame):
+        # Check if 'label' column exists
         if 'label' in labels_df.columns:
             class_labels = labels_df['label'].unique()
         else:
@@ -26,60 +30,62 @@ if os.path.exists(labels_csv_path):
 else:
     print(f"Error: The file '{labels_csv_path}' does not exist.")
     class_labels = None
-
-# Load TFLite model
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
-if os.path.exists(tflite_model_path):
+# Function to load and allocate the TFLite model
+def load_tflite_model(model_path):
     try:
-        interpreter = tf.lite.Interpreter(model_path=tflite_model_path)
-        interpreter.allocate_tensors() 
+        interpreter = tf.lite.Interpreter(model_path=model_path)
+        interpreter.allocate_tensors()
+        return interpreter
     except Exception as e:
         print(f"Error loading TensorFlow Lite model: {e}")
-        interpreter = None
+        return None
+# Load the TensorFlow Lite model (ensure model exists)
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
+if os.path.exists(tflite_model_path):
+    interpreter = load_tflite_model(tflite_model_path)
 else:
     print(f"Error: The model file '{tflite_model_path}' does not exist.")
     interpreter = None
-
+# Check if the interpreter is loaded successfully
 if interpreter is None:
-    st.error("Failed to load the TFLite model.") 
-    st.stop()  # Stop the app if model loading fails
-
-# Preprocess image
+    print("Failed to load the TFLite model.")
+else:
+    print("Model loaded successfully!")
+# Function to preprocess the wound image and generate predictions
 def preprocess_image(image_path, target_size=(224, 224)):
+    # Open the image
     img = Image.open(image_path)
+    # Resize image to the target size
     img = img.resize(target_size)
+    # Convert image to numpy array
     img_array = np.array(img)
-    img_array = img_array / 255.0
-    img_array = np.expand_dims(img_array, axis=0)
-    return img_array.astype(np.float32)
-
+    # Normalize the image data (if required)
+    img_array = img_array / 255.0  # Normalize to [0, 1]
+    # Add batch dimension (model expects batch size)
+    img_array = np.expand_dims(img_array, axis=0)  # Shape becomes (1, 224, 224, 3)
+    return img_array.astype(np.float32)  # Ensure it's the right data type
 def get_wound(image_path, interpreter, class_labels):
+    # Ensure the interpreter is properly initialized
     if not interpreter:
         raise ValueError("Interpreter is not initialized")
-
+    # Preprocess the image
     img_array = preprocess_image(image_path)
-
-    # Get input and output details
+    # Allocate tensors if not already done
+    interpreter.allocate_tensors()
+    # Get input details from the model
     input_details = interpreter.get_input_details()
     output_details = interpreter.get_output_details()
-
-    # Set input tensor
+    # Set the input tensor
     interpreter.set_tensor(input_details[0]['index'], img_array)
-
-    try:
-        # Run inference
-        interpreter.invoke()
-    except Exception as e:
-        print(f"Error during inference: {e}")
-        st.error("Inference failed. Please check model and input data.")
-        return None, None
-
+    # Run inference
+    interpreter.invoke()
     # Get output data
     output_data = interpreter.get_tensor(output_details[0]['index'])
-    predicted_index = np.argmax(output_data)
-    predicted_label = class_labels[predicted_index]
-
-    client = OpenAI(api_key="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")  # Replace with your actual API key
+    # Get the predicted label
+    predicted_index = np.argmax(output_data)  # Find the index of the max output value
+    predicted_label = class_labels[predicted_index]  # Get the label from class_labels
+    # GPT-3.5 integration for initial wound diagnosis and treatment
+    client = OpenAI(api_key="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")
     completion = client.chat.completions.create(
         model="gpt-3.5-turbo",
         messages=[
@@ -88,7 +94,7 @@ def get_wound(image_path, interpreter, class_labels):
         ]
     )
     return predicted_label, completion.choices[0].message.content
-
+# Function to interact with the chatbot
 def chat_with_bot(user_message):
     client = OpenAI(api_key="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")
     completion = client.chat.completions.create(
@@ -99,30 +105,32 @@ def chat_with_bot(user_message):
         ]
     )
     return completion.choices[0].message.content
-
-# Streamlit App
+# Streamlit App Layout and Aesthetics
 st.set_page_config(page_title="AI Wound Diagnosis", layout="centered", initial_sidebar_state="expanded")
-
+# Sidebar Tabs
 tab = st.sidebar.radio("Navigate", ["Diagnosis", "About the Product", "Research Paper", "Chatbot"])
-
+# Main Layout and Title for the Diagnosis Tab
 if tab == "Diagnosis":
     st.title("AI Wound Diagnosis and Treatment Recommendations")
     st.write("This app uses a deep learning model to diagnose wounds from images and provides GPT-based treatment suggestions.")
-
+    # Columns for better alignment
     col1, col2 = st.columns([2, 1])
     with col1:
+        # Image uploader
         uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
-
         if uploaded_image is not None:
+            # Display uploaded image
             image = Image.open(uploaded_image)
             st.image(image, caption='Uploaded Image', use_column_width=True)
+            # Save uploaded image to disk temporarily
             image_path = "temp_image.jpg"
             with open(image_path, "wb") as f:
                 f.write(uploaded_image.getbuffer())
-
+            # Add spinner for loading indication
             with st.spinner("Processing image..."):
                 if interpreter:
                     prediction, treatment = get_wound(image_path, interpreter, class_labels)
+                    # Display results after processing
                     st.success(f"**Diagnosis:** {prediction}")
                     st.subheader("Recommended Treatment")
                     st.write(treatment)
@@ -134,10 +142,27 @@ if tab == "Diagnosis":
             st.write(f"- {label}")
     st.markdown("---")
     st.write("This project was developed by **Rishi** as part of ongoing research in AI-driven medical assistance.")
-
-# ... (Other tabs: About the Product, Research Paper, Chatbot)
-
-# Remember to replace:
-#   - "./labels.csv" with the actual path to your labels.csv file
-#   - "C:/Users/Rishi/Wound_AI/model_optimized.tflite" with the actual path to your model file
-#   - "YOUR_OPENAI_API_KEY" with your actual OpenAI API key
+# About the Product Tab
+elif tab == "About the Product":
+    st.title("About the Wound Diagnosis Product")
+    st.write("""...""")  # Add the details as per your needs
+# Research Paper Tab
+elif tab == "Research Paper":
+    st.title("Research Paper")
+    st.write("For more detailed information, findings, and methodologies, please refer to the research paper.")
+    st.markdown("[Click here to view the research paper](https://link_to_your_research_paper)")
+# Chatbot Tab
+elif tab == "Chatbot":
+    st.title("Wound Diagnosis Chatbot")
+    st.write("Ask more questions about your wound diagnosis and treatment options.")
+    # Input field for user to ask questions
+    user_input = st.text_input("Ask a question about the diagnosis or treatment:")
+    if st.button("Send"):
+        if user_input:
+            # Add spinner for loading indication
+            with st.spinner("Chatbot is processing..."):
+                response = chat_with_bot(user_input)
+            # Display chatbot response
+            st.write(f"**Chatbot:** {response}")
+        else:
+            st.warning("Please enter a question before clicking send.")
