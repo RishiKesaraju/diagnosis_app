@@ -38,13 +38,10 @@ else:
 
 # Function to load and allocate the TFLite model
 def load_tflite_model(model_path):
-    try:
-        interpreter = tf.lite.Interpreter(model_path=model_path)
-        interpreter.allocate_tensors()
-        return interpreter
-    except Exception as e:
-        print(f"Error loading TensorFlow Lite model: {e}")
-        return None
+    interpreter = tf.lite.Interpreter(tflite_model_path)
+    interpreter.allocate_tensors()
+    return interpreter
+
 # Load the TensorFlow Lite model (ensure model exists)
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
 if os.path.exists(tflite_model_path):
