@@ -117,11 +117,10 @@ if tab == "Diagnosis":
     col1, col2 = st.columns([2, 1])
     with col1:
         # Image uploader
-        uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
-        if uploaded_image is not None:
-            # Display uploaded image
-            image = Image.open(uploaded_image)
-            st.image(image, caption='Uploaded Image', use_column_width=True)
+      uploaded_image = st.file_uploader("Choose an image", type=["jpg", "png", "jpeg"])
+if uploaded_image is not None:
+    image_path = uploaded_image.name
+    # Do something with the uploaded image
             # Save uploaded image to disk temporarily
             image_path = "temp_image.jpg"
             with open(image_path, "wb") as f:
