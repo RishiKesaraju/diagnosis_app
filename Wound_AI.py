@@ -35,15 +35,15 @@ if os.path.exists(labels_csv_path):
 else:
     print(f"Error: The file '{labels_csv_path}' does not exist.")
     class_labels = None
-
+tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
 # Function to load and allocate the TFLite model
-def load_tflite_model(tflite_model_path):
+def load_tflite_model(model_path):
     interpreter = tf.lite.Interpreter(tflite_model_path)
     interpreter.allocate_tensors()
     return interpreter
 
 # Load the TensorFlow Lite model (ensure model exists)
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite"  # Update model path
+ # Update model path
 if os.path.exists(tflite_model_path):
     interpreter = load_tflite_model(tflite_model_path)
 else:
@@ -103,6 +103,7 @@ def get_wound(image_path, interpreter, class_labels):
     output_data = interpreter.get_tensor(output_details[0]['index'])
     
     # Get the predicted label
+    predictions = interpreter.get_tensor(output_details[0]['index'])[0]
     predicted_index = np.argmax(output_data)  # Find the index of the max output value
     predicted_label = class_labels[predicted_index]  # Get the label from class_labels
     
