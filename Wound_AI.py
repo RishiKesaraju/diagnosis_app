@@ -38,26 +38,12 @@ else:
 tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
 # Function to load and allocate the TFLite model
 def load_tflite_model(model_path):
-    interpreter = tf.lite.Interpreter(tflite_model_path)
+    interpreter = tf.lite.Interpreter(model_path=model_path)
     interpreter.allocate_tensors()
     return interpreter
 
-# Load the TensorFlow Lite model (ensure model exists)
- # Update model path
-if os.path.exists(tflite_model_path):
-    interpreter = load_tflite_model(tflite_model_path)
-else:
-    print(f"Error: The model file '{tflite_model_path}' does not exist.")
-    interpreter = None
-
-
-# Check if the interpreter is loaded successfully
-if interpreter is None:
-    print("Failed to load the TFLite model.")
-else:
-    print("Model loaded successfully!")
-
-
+interpreter = load_tflite_model(tflite_model_path)
+    
 # Function to preprocess the wound image and generate predictions
 def preprocess_image(image_path, target_size=(224, 224)):
     # Open the image
@@ -100,11 +86,10 @@ def get_wound(image_path, interpreter, class_labels):
     interpreter.invoke()
     
     # Get output data
-    output_data = interpreter.get_tensor(output_details[0]['index'])
     
     # Get the predicted label
     predictions = interpreter.get_tensor(output_details[0]['index'])[0]
-    predicted_index = np.argmax(output_data)  # Find the index of the max output value
+    predicted_index = np.argmax(predictions)  # Find the index of the max output value
     predicted_label = class_labels[predicted_index]  # Get the label from class_labels
     
     # GPT-3.5 integration for initial wound diagnosis and treatment
