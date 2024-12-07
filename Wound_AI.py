@@ -40,7 +40,7 @@ def load_tflite_model(model_path):
         print(f"Error loading TensorFlow Lite model: {e}")
         return None
 # Load the TensorFlow Lite model (ensure model exists)
-tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
+#tflite_model_path = "C:/Users/Rishi/Wound_AI/model_optimized.tflite" 
 tflite_model_path = os.path.join("C:", "Users", "Rishi", "Wound_AI", "model_optimized.tflite")
 if not os.path.exists(tflite_model_path):
     st.error(f"The model file '{tflite_model_path}' does not exist.")
