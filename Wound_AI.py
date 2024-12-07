@@ -117,16 +117,29 @@ if tab == "Diagnosis":
     col1, col2 = st.columns([2, 1])
     with col1:
         # Image uploader
-        uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
-        if uploaded_image is not None:
+        #uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
+        #if uploaded_image is not None:
             # Display uploaded image
-            image = Image.open(uploaded_image)
-            st.image(image, caption='Uploaded Image', use_column_width=True)
+           # image = Image.open(uploaded_image)
+            #st.image(image, caption='Uploaded Image', use_column_width=True)
             # Save uploaded image to disk temporarily
-            image_path = "temp_image.jpg"
-            with open(image_path, "wb") as f:
-                f.write(uploaded_image.getbuffer())
+            #image_path = "temp_image.jpg"
+            #with open(image_path, "wb") as f:
+                #f.write(uploaded_image.getbuffer())
             # Add spinner for loading indication
+        buffer = st.file_uploader("Upload an image")
+if buffer:
+    with NamedTemporaryFile(delete=False, suffix=".jpg") as temp_file:
+        temp_file.write(buffer.getvalue())
+        temp_file_path = temp_file.name
+        st.success("File uploaded and saved temporarily.")
+
+    # Load and display the image
+    try:
+        image = Image.open(temp_file_path)
+        st.image(image, caption="Uploaded Image", use_column_width=True)
+    except Exception as e:
+        st.error(f"Error loading image: {e}")
             with st.spinner("Processing image..."):
                 if interpreter:
                     prediction, treatment = get_wound(image_path, interpreter, class_labels)
