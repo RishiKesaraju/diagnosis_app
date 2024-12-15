@@ -135,8 +135,8 @@ if tab == "Diagnosis":
                     st.success(f"**Diagnosis:** {prediction}")
                     st.subheader("Recommended Treatment")
                     st.write(treatment)
-                else:
-                    st.error("Failed to load the model or perform inference.")
+               # else:
+                    #st.error("Failed to load the model or perform inference.")
     with col2:
         st.info("Supported Wound Types:")
         for label in class_labels:
