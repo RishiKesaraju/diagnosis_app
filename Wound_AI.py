@@ -1,6 +1,5 @@
 import streamlit as st
 import PIL.Image
-from PIL import Image
 import tensorflow as tf
 from keras.utils import load_img, img_to_array
 import numpy as np
@@ -126,7 +125,7 @@ if tab == "Diagnosis":
         uploaded_file = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
         if uploaded_file is not None:
             # Display uploaded image
-            image = PIL.image.open(uploaded_file)
+            image = PIL.Image.open(uploaded_file)
             st.image(image, caption='Uploaded Image', use_container_width=True)
 
             # Save uploaded image to disk temporarily
