@@ -45,7 +45,6 @@ packaging
 pandas
 Pillow
 pio
-protobuf==3.20.*
 pyarrow
 pydantic
 pydantic_core
