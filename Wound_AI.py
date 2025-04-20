@@ -118,10 +118,14 @@ if tab == "Diagnosis":
     col1, col2 = st.columns([2, 1])
     with col1:
         # Image uploader
+
+    # Now you can pass `image` to your ML model if needed
+    # e.g., prediction = model.predict(process(image))
+
         uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
         if uploaded_image is not None:
             # Display uploaded image
-            image = Image.open(uploaded_image)
+            image = PIL.Image.open(uploaded_image)
             st.image(image, caption='Uploaded Image', use_container_width=True)
 
             # Save uploaded image to disk temporarily
