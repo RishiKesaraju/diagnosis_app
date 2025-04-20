@@ -63,6 +63,7 @@ six
 smmap
 sniffio
 streamlit
+protobuf
 tenacity
 tensorboard-data-server
 tensorflow
