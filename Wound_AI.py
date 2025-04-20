@@ -122,16 +122,16 @@ if tab == "Diagnosis":
     # Now you can pass `image` to your ML model if needed
     # e.g., prediction = model.predict(process(image))
 
-        uploaded_image = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
-        if uploaded_image is not None:
+        uploaded_file = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
+        if uploaded_file is not None:
             # Display uploaded image
-            image = PIL.Image.open(uploaded_image)
+            image = PIL.Image.open(uploaded_file)
             st.image(image, caption='Uploaded Image', use_container_width=True)
 
             # Save uploaded image to disk temporarily
             image_path = "temp_image.jpg"
             with open(image_path, "wb") as f:
-                f.write(uploaded_image.getbuffer())
+                f.write(uploaded_file.getbuffer())
             # Add spinner for loading indication
             with st.spinner("Processing image..."):
                 if interpreter:
