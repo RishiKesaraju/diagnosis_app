@@ -125,7 +125,7 @@ if tab == "Diagnosis":
         uploaded_file = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
         if uploaded_file is not None:
             # Display uploaded image
-            image = Image.open(uploaded_file)
+            image = image.open(uploaded_file)
             st.image(image, caption='Uploaded Image', use_container_width=True)
 
             # Save uploaded image to disk temporarily
