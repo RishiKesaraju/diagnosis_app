@@ -6,10 +6,9 @@ import numpy as np
 from openai import OpenAI
 import pandas as pd
 import os
-import io
 
 # Path to your CSV file
-labels_csv_path = "./labels.csv"  # Update this path if needed
+labels_csv_path = "./labels.csv"  # Update this path according to your setup
 
 # Load the labels from CSV
 if os.path.exists(labels_csv_path):
@@ -17,7 +16,6 @@ if os.path.exists(labels_csv_path):
         labels_df = pd.read_csv(labels_csv_path, encoding='utf-8')
     except UnicodeDecodeError:
         labels_df = pd.read_csv(labels_csv_path, encoding='ISO-8859-1')
-
     if isinstance(labels_df, pd.DataFrame):
         if 'label' in labels_df.columns:
             class_labels = labels_df['label'].unique()
@@ -42,7 +40,7 @@ def load_tflite_model(model_path):
         return None
 
 # Load the TensorFlow Lite model
-tflite_model_path = "./model_optimized.tflite"  # Update this path if needed
+tflite_model_path = "./model_optimized.tflite"
 if os.path.exists(tflite_model_path):
     interpreter = load_tflite_model(tflite_model_path)
 else:
@@ -54,7 +52,7 @@ if interpreter is None:
 else:
     print("Model loaded successfully!")
 
-# Function to preprocess the wound image
+# Function to preprocess the wound image and generate predictions
 def preprocess_image(image_path, target_size=(224, 224)):
     img = PIL.Image.open(image_path)
     img = img.resize(target_size)
@@ -66,21 +64,17 @@ def preprocess_image(image_path, target_size=(224, 224)):
 def get_wound(image_path, interpreter, class_labels):
     if not interpreter:
         raise ValueError("Interpreter is not initialized")
-
     img_array = preprocess_image(image_path)
     interpreter.allocate_tensors()
-
     input_details = interpreter.get_input_details()
     output_details = interpreter.get_output_details()
-
     interpreter.set_tensor(input_details[0]['index'], img_array)
     interpreter.invoke()
-
     output_data = interpreter.get_tensor(output_details[0]['index'])
     predicted_index = np.argmax(output_data)
     predicted_label = class_labels[predicted_index]
 
-    # GPT-3.5 integration
+    # GPT-3.5 integration for wound diagnosis and treatment
     client = OpenAI(api_key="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")
     completion = client.chat.completions.create(
         model="gpt-3.5-turbo",
@@ -102,13 +96,13 @@ def chat_with_bot(user_message):
     )
     return completion.choices[0].message.content
 
-# Streamlit App Layout
+# Streamlit App Layout and Aesthetics
 st.set_page_config(page_title="AI Wound Diagnosis", layout="centered", initial_sidebar_state="expanded")
 
 # Sidebar Tabs
 tab = st.sidebar.radio("Navigate", ["Diagnosis", "About the Product", "Research Paper", "Chatbot"])
 
-# Main Layout
+# Diagnosis Tab
 if tab == "Diagnosis":
     st.title("AI Wound Diagnosis and Treatment Recommendations")
     st.write("This app uses a deep learning model to diagnose wounds from images and provides GPT-based treatment suggestions.")
@@ -118,11 +112,8 @@ if tab == "Diagnosis":
     with col1:
         uploaded_file = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
         if uploaded_file is not None:
-            # Read file into bytes
-            bytes_data = uploaded_file.read()
-
-            # Open the image
-            image = PIL.Image.open(io.BytesIO(bytes_data))
+            # Open the image directly
+            image = PIL.Image.open(uploaded_file)
 
             # Display the image
             st.image(image, caption='Uploaded Image', use_container_width=True)
@@ -130,11 +121,10 @@ if tab == "Diagnosis":
             # Save the image to disk
             image_path = "temp_image.jpg"
             with open(image_path, "wb") as f:
-                f.write(bytes_data)
+                f.write(uploaded_file.getvalue())
 
             st.success(f"Image saved to {image_path}")
 
-            # Add spinner for loading indication
             with st.spinner("Processing image..."):
                 if interpreter:
                     prediction, treatment = get_wound(image_path, interpreter, class_labels)
@@ -151,15 +141,21 @@ if tab == "Diagnosis":
     st.markdown("---")
     st.write("This project was developed by **Rishi** as part of ongoing research in AI-driven medical assistance.")
 
+# About the Product Tab
 elif tab == "About the Product":
     st.title("About the Wound Diagnosis Product")
-    st.write("""...""")  # Add the details as per your needs
+    st.write("""
+    This AI-powered tool helps healthcare professionals by providing preliminary wound diagnosis and treatment suggestions based on uploaded images.
+    It leverages deep learning models for classification and GPT models for generating treatment plans.
+    """)
 
+# Research Paper Tab
 elif tab == "Research Paper":
     st.title("Research Paper")
     st.write("For more detailed information, findings, and methodologies, please refer to the research paper.")
     st.markdown("[Click here to view the research paper](https://link_to_your_research_paper)")
 
+# Chatbot Tab
 elif tab == "Chatbot":
     st.title("Wound Diagnosis Chatbot")
     st.write("Ask more questions about your wound diagnosis and treatment options.")
