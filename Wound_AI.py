@@ -114,7 +114,7 @@ if tab == "Diagnosis":
         if uploaded_file is not None:
             try:
                 image = Image.open(uploaded_file)
-                st.image(image, caption='Uploaded Image', use_container_width=True)
+                st.image(image, caption='Uploaded Image')
 
                 # Save uploaded file
                 image_path = "temp_image.jpg"
