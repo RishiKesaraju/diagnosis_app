@@ -112,19 +112,23 @@ if tab == "Diagnosis":
     with col1:
         uploaded_file = st.file_uploader("Upload a wound image (JPG, PNG, or JPEG)", type=["jpg", "png", "jpeg"])
         if uploaded_file is not None:
-            st.image(uploaded_file, caption='Uploaded Image', use_container_width=True)
+            try:
+                image = Image.open(uploaded_file)
+                st.image(image, caption='Uploaded Image', use_container_width=True)
 
-            # Save uploaded file
-            image_path = "temp_image.jpg"
-            with open(image_path, "wb") as f:
-                f.write(uploaded_file.getbuffer())
+                # Save uploaded file
+                image_path = "temp_image.jpg"
+                image.save(image_path)
 
-            with st.spinner("Processing image..."):
-                if interpreter:
-                    prediction, treatment = get_wound(image_path, interpreter, class_labels)
-                    st.success(f"**Diagnosis:** {prediction}")
-                    st.subheader("Recommended Treatment")
-                    st.write(treatment)
+                with st.spinner("Processing image..."):
+                    if interpreter:
+                        prediction, treatment = get_wound(image_path, interpreter, class_labels)
+                        st.success(f"**Diagnosis:** {prediction}")
+                        st.subheader("Recommended Treatment")
+                        st.write(treatment)
+            except Exception as e:
+                st.error(f"Error loading image: {e}")
+                st.stop()
 
     with col2:
         st.info("Supported Wound Types:")
