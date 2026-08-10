@@ -75,7 +75,7 @@ def get_wound(image_path, interpreter, class_labels):
     predicted_index = np.argmax(output_data)
     predicted_label = class_labels[predicted_index]
 
-    client = OpenAI(api_key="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")
+    client = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
     completion = client.chat.completions.create(
         model="gpt-3.5-turbo",
         messages=[
@@ -87,7 +87,7 @@ def get_wound(image_path, interpreter, class_labels):
 
 # Chat with bot
 def chat_with_bot(user_message):
-    client = OpenAI(api_key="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")
+    client = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
     completion = client.chat.completions.create(
         model="gpt-3.5-turbo",
         messages=[
