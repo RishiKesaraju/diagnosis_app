@@ -1,0 +1,23 @@
+.fa { display: flex; flex-direction: column; gap: 18px; }
+.steps-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.dot { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font: 500 12.5px var(--font-mono); cursor: pointer; display: grid; place-items: center; transition: .15s; }
+.dot:hover { border-color: var(--primary); }
+.dot.on { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
+.dot.done { background: var(--primary-soft); border-color: transparent; color: var(--primary-text); }
+.stage { padding: 22px; border-radius: 8px; background: var(--surface-2); display: flex; flex-direction: column; gap: 10px; animation: rise .28s both; }
+.stage.urgent { background: var(--danger-soft); }
+.step-title { font-size: 1.75rem; font-weight: 500; }
+.step-detail { font-size: 1.1rem; line-height: 1.55; color: var(--text); max-width: 60ch; }
+.timer { display: flex; align-items: center; gap: 22px; margin-top: 12px; flex-wrap: wrap; }
+.ring { position: relative; width: 132px; height: 132px; flex: none; }
+.ring svg { width: 100%; height: 100%; }
+.ring .bg { fill: none; stroke: var(--surface-3); stroke-width: 5; }
+.ring .fg { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linecap: butt; transition: stroke-dashoffset 1s linear; }
+.clock { position: absolute; inset: 0; display: grid; place-items: center; font: 500 1.55rem var(--font-mono); }
+.timer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+.controls .btn-soft { margin-inline: auto; }
+.link-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--primary-text); font-weight: 650; cursor: pointer; padding: 4px 0; }
+.all { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.all strong { display: block; } .all span { color: var(--text-2); font-size: 14px; }
+@media (max-width: 520px) { .controls .btn { flex: 1; } .controls .btn-soft { order: 3; flex-basis: 100%; } }

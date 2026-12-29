@@ -1,0 +1,156 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">New check</p>
+      <h1>Check a wound</h1>
+      <p class="muted">Add a photo, tell us a little, and get an urgency check with first-aid steps.</p>
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="18" /><span>{{ e }}</span></div>
+  }
+
+  <div class="layout">
+    <!-- ================= photo ================= -->
+    <section class="col photo-col" aria-labelledby="ph-h">
+      <div class="card card-pad">
+        <div class="card-title"><span class="card-icon"><app-icon name="camera" [size]="18" /></span><h2 id="ph-h">1. Photo</h2></div>
+
+        <input #fileInput type="file" accept="image/*" hidden (change)="onPick($event)" />
+        <input #camInput type="file" accept="image/*" capture="environment" hidden (change)="onPick($event)" />
+
+        @if (photo(); as p) {
+          <div class="preview">
+            <img [src]="p.previewUrl" alt="Preview of your wound photo" />
+          </div>
+          <div class="row-wrap preview-actions">
+            <span class="chip chip-ok"><app-icon name="check" [size]="13" [stroke]="3" />Photo ready</span>
+            <span class="xs muted grow">{{ p.width }} × {{ p.height }} px</span>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="fileInput.click()"><app-icon name="refresh" [size]="15" />Replace</button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="removePhoto()"><app-icon name="trash" [size]="15" />Remove</button>
+          </div>
+        } @else {
+          <div class="drop" [class.over]="dragging()" (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+            <div class="drop-art"><app-icon name="upload" [size]="30" /></div>
+            <p class="strong">{{ dragging() ? 'Drop the photo here' : 'Drag a photo here' }}</p>
+            <p class="small muted">or paste one from your clipboard</p>
+            <div class="row-wrap center">
+              @if (touch) { <button type="button" class="btn btn-primary" (click)="camInput.click()"><app-icon name="camera" [size]="18" />Take photo</button> }
+              <button type="button" class="btn" [class.btn-primary]="!touch" [class.btn-secondary]="touch" (click)="fileInput.click()"><app-icon name="image" [size]="18" />Choose a photo</button>
+            </div>
+          </div>
+        }
+
+        <ul class="tips list-clean">
+          <li><app-icon name="sun" [size]="16" />Use good light and hold steady. Tap your screen to focus.</li>
+          <li><app-icon name="target" [size]="16" />Fill about a third of the frame with the wound.</li>
+          <li><app-icon name="ruler" [size]="16" />To measure size later, lay a coin flat next to the wound.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= details ================= -->
+    <div class="col form-col">
+      <section class="card card-pad" aria-labelledby="w-h">
+        <div class="card-title"><span class="card-icon"><app-icon name="layers" [size]="18" /></span><h2 id="w-h">2. Which wound?</h2></div>
+        <div class="stack">
+          <div class="field">
+            <label class="label" for="case">Wound</label>
+            <select id="case" class="select" [ngModel]="selected()" (ngModelChange)="selected.set($event)">
+              <option value="new">New wound</option>
+              @for (c of cases() ?? []; track c.id) { <option [value]="c.id">{{ c.title }}</option> }
+            </select>
+          </div>
+          @if (isNew()) {
+            <div class="grid-2 inner">
+              <div class="field">
+                <label class="label" for="title">Name it</label>
+                <input id="title" class="input" maxlength="80" placeholder="e.g. Left knee scrape" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+              </div>
+              <div class="field">
+                <label class="label" for="loc">Where on the body? <span class="muted">(optional)</span></label>
+                <select id="loc" class="select" [ngModel]="location()" (ngModelChange)="location.set($event)">
+                  <option value="">Not specified</option>
+                  @for (l of locations; track l) { <option [value]="l">{{ l }}</option> }
+                </select>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="card card-pad" aria-labelledby="d-h">
+        <div class="card-title"><span class="card-icon"><app-icon name="heart" [size]="18" /></span><h2 id="d-h">3. How is it today?</h2></div>
+        <div class="stack">
+          <label class="toggle-row">
+            <span><strong>Record my pain level</strong><small class="muted">Rising pain can be an early warning sign.</small></span>
+            <span class="switch"><input type="checkbox" [checked]="trackPain()" (change)="trackPain.set($any($event.target).checked)" /><span class="track"></span></span>
+          </label>
+          @if (trackPain()) {
+            <div class="pain">
+              <div class="row spread"><span class="label">Pain: <span class="tnum">{{ pain() }}</span> / 10</span><span class="chip chip-primary">{{ painFace() }}</span></div>
+              <input type="range" class="range" min="0" max="10" step="1" [value]="pain()" [style.--fill.%]="pain() * 10"
+                     (input)="pain.set(+$any($event.target).value)" aria-label="Pain level from 0 to 10" />
+              <div class="row spread xs muted"><span>No pain</span><span>Worst pain</span></div>
+            </div>
+          }
+          <label class="toggle-row">
+            <span><strong>I changed the dressing</strong></span>
+            <span class="switch"><input type="checkbox" [checked]="dressing()" (change)="dressing.set($any($event.target).checked)" /><span class="track"></span></span>
+          </label>
+          <div class="field">
+            <label class="label" for="note">Note <span class="muted">(optional)</span></label>
+            <textarea id="note" class="textarea" rows="2" maxlength="300" placeholder="e.g. Itchy, less red than yesterday"
+                      [ngModel]="note()" (ngModelChange)="note.set($event)"></textarea>
+            <span class="hint right">{{ note().length }} / 300</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-pad" aria-labelledby="s-h">
+        <div class="card-title">
+          <span class="card-icon"><app-icon name="stethoscope" [size]="18" /></span><h2 id="s-h">4. Anything that applies?</h2>
+          @if (selectedCount() > 0) { <span class="chip chip-primary right">{{ selectedCount() }} selected</span> }
+        </div>
+        <p class="small muted lead">These answers can raise how urgent the advice is. Leave everything off if none apply.</p>
+        <div class="stack">
+          @for (g of groups; track g.title) {
+            <fieldset class="group">
+              <legend>{{ g.title }} @if (g.hint) { <span class="muted">· {{ g.hint }}</span> }</legend>
+              @for (it of g.items; track it.key) {
+                <label class="toggle-row sm" [class.on]="sym(it.key)">
+                  <span>{{ it.text }}</span>
+                  <span class="switch"><input type="checkbox" [checked]="sym(it.key)" (change)="setSymptom(it.key, $any($event.target).checked)" /><span class="track"></span></span>
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+      </section>
+
+      <div class="actions">
+        <a routerLink="/" class="btn btn-ghost">Cancel</a>
+        <button type="button" class="btn btn-primary btn-lg grow" (click)="analyze()" [disabled]="busy()">
+          <app-icon name="arrow-right" [size]="19" />Analyze photo
+        </button>
+      </div>
+      <p class="xs muted center">Photos are saved without location or device data. First-aid information only, not a diagnosis.</p>
+    </div>
+  </div>
+</div>
+
+@if (busy()) {
+  <div class="overlay" role="alertdialog" aria-live="assertive" aria-label="Analyzing your photo">
+    <div class="busy-card">
+      <div class="orb"><span class="spinner big"></span></div>
+      <h3>{{ stage() === 'preparing' ? 'Preparing your photo' : stage() === 'uploading' ? 'Uploading' : 'Analyzing' }}…</h3>
+      <ol class="stages">
+        <li [class.done]="stage() !== 'preparing'" [class.now]="stage() === 'preparing'">Prepare photo</li>
+        <li [class.done]="stage() === 'analyzing'" [class.now]="stage() === 'uploading'">Upload securely @if (stage() === 'uploading') { <span class="tnum muted">{{ pct() }}%</span> }</li>
+        <li [class.now]="stage() === 'analyzing'">Check urgency and measure quality</li>
+      </ol>
+      <div class="bar"><span [style.width.%]="stage() === 'analyzing' ? 100 : pct()"></span></div>
+    </div>
+  </div>
+}

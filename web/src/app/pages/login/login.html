@@ -1,0 +1,66 @@
+<div class="auth">
+  <main class="right">
+    <button type="button" class="btn btn-ghost btn-icon btn-sm theme" (click)="theme.toggle()"
+            [attr.aria-label]="theme.effective() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+      <app-icon [name]="theme.effective() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+    </button>
+
+    <div class="mobile-brand"><app-logo [size]="36" /><h1>Wound AI</h1></div>
+
+    <form class="form" (submit)="submit($event)" novalidate>
+      <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'login'" [class.on]="mode() === 'login'" (click)="setMode('login')">Sign in</button>
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'register'" [class.on]="mode() === 'register'" (click)="setMode('register')">Create account</button>
+      </div>
+
+      <div class="head">
+        <h2>{{ mode() === 'login' ? 'Welcome back.' : 'Start your first record.' }}</h2>
+        <p class="muted">{{ mode() === 'login' ? 'Sign in to see your wounds and checks.' : 'Your photos stay private to you, and you can delete them any time.' }}</p>
+      </div>
+
+      @if (expired()) {
+        <div class="alert alert-info" role="status"><app-icon name="info" [size]="18" /><span>Your session expired. Please sign in again.</span></div>
+      }
+      @if (serverError(); as err) {
+        <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="18" /><span>{{ err }}</span></div>
+      }
+
+      @if (mode() === 'register') {
+        <div class="field">
+          <label class="label" for="name">Name <span class="muted">(optional)</span></label>
+          <input id="name" class="input" type="text" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" />
+        </div>
+      }
+
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input id="email" class="input" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"
+               [ngModel]="email()" (ngModelChange)="email.set($event)" name="email"
+               [attr.aria-invalid]="emailError() ? 'true' : null" [attr.aria-describedby]="emailError() ? 'email-err' : null" />
+        @if (emailError(); as e) { <span id="email-err" class="field-error">{{ e }}</span> }
+      </div>
+
+      <div class="field">
+        <label class="label" for="pw">Password</label>
+        <div class="pw">
+          <input id="pw" class="input" [type]="showPw() ? 'text' : 'password'" [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+                 [placeholder]="mode() === 'register' ? 'At least 8 characters' : ''"
+                 [ngModel]="password()" (ngModelChange)="password.set($event)" name="password"
+                 [attr.aria-invalid]="passwordError() ? 'true' : null" [attr.aria-describedby]="passwordError() ? 'pw-err' : null" />
+          <button type="button" class="btn btn-ghost btn-icon btn-sm eye" (click)="showPw.set(!showPw())"
+                  [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPw()">
+            <app-icon [name]="showPw() ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
+        @if (passwordError(); as e) { <span id="pw-err" class="field-error">{{ e }}</span> }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="busy()">
+        @if (busy()) { <span class="spinner"></span> }
+        {{ mode() === 'login' ? 'Sign in' : 'Create account' }}
+      </button>
+
+      <p class="small muted">By continuing you agree this app gives first-aid information only and is not a substitute for professional medical advice.</p>
+    </form>
+  </main>
+</div>

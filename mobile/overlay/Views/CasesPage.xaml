@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.CasesPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WoundAI.Mobile.ViewModels" Title="Home">
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="14">
+                <Label Text="{Binding Greeting}" FontSize="28" FontAttributes="Bold" />
+
+                <Border BackgroundColor="{StaticResource Warn}" Stroke="Transparent" Padding="14,10" IsVisible="{Binding IsDemo}">
+                    <Label Text="🧪 Demo mode: AI results are simulated until a trained model is installed." TextColor="White" FontSize="13" />
+                </Border>
+
+                <Border BackgroundColor="{StaticResource Primary}" Stroke="Transparent" Padding="20">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Check a wound" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                        <Label Text="Take a photo to get first-aid steps and an urgency check." TextColor="White" FontSize="14" />
+                        <Button Text="Start a check" Command="{Binding NewCheckCommand}" BackgroundColor="White" TextColor="{StaticResource PrimaryDark}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="{StaticResource Warn}" Stroke="Transparent" Padding="14,10" IsVisible="{Binding HasAttention}">
+                    <Label Text="{Binding AttentionText, StringFormat='⚠️ {0}'}" TextColor="White" FontAttributes="Bold" />
+                </Border>
+
+                <Border BackgroundColor="{StaticResource PrimaryDark}" Stroke="Transparent" Padding="14,10" IsVisible="{Binding HasDue}">
+                    <Label Text="{Binding DueText, StringFormat='📸 {0}'}" TextColor="White" FontAttributes="Bold" />
+                </Border>
+
+                <Button Text="🚨 Emergency? Call 911" Command="{Binding CallEmergencyCommand}" Style="{StaticResource DangerButton}" />
+
+                <Label Text="Your wounds" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" />
+                <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+
+                <Border IsVisible="{Binding NoCases}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Nothing here yet" FontAttributes="Bold" />
+                        <Label Text="When you run a check, the wound appears here so you can track how it heals." Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Cases}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CasesViewModel}}, Path=OpenCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="17" />
+                                    <Label Text="{Binding Subtitle}" Style="{StaticResource Muted}" />
+                                    <Label Text="{Binding NextCheckText}" TextColor="{Binding NextCheckColor}" FontSize="13" FontAttributes="Bold" />
+                                    <HorizontalStackLayout Spacing="14">
+                                        <Label Text="{Binding Badge}" TextColor="{Binding BadgeColor}" FontAttributes="Bold" FontSize="13" />
+                                        <Label Text="{Binding TrendText}" Style="{StaticResource Muted}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

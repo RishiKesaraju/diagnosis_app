@@ -1,0 +1,49 @@
+@if (step(); as s) {
+  <div class="fa" role="group" aria-label="Guided first aid">
+    <div class="steps-nav" role="tablist" aria-label="Steps">
+      @for (st of steps(); track $index) {
+        <button type="button" role="tab" class="dot" [class.on]="$index === index()" [class.done]="$index < index()"
+                [attr.aria-selected]="$index === index()" [attr.aria-label]="'Step ' + ($index + 1) + ': ' + st.title" (click)="go($index)">
+          @if ($index < index()) { <app-icon name="check" [size]="13" [stroke]="3" /> } @else { {{ $index + 1 }} }
+        </button>
+      }
+    </div>
+
+    <div class="stage" [class.urgent]="s.title.startsWith('Call emergency')">
+      <p class="eyebrow">Step {{ index() + 1 }} of {{ steps().length }}</p>
+      <h3 class="step-title">{{ s.title }}</h3>
+      <p class="step-detail">{{ s.detail }}</p>
+
+      @if (total() > 0) {
+        <div class="timer">
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg" /><circle cx="60" cy="60" r="52" class="fg" [attr.stroke-dasharray]="dash" [attr.stroke-dashoffset]="offset()" transform="rotate(-90 60 60)" /></svg>
+            <span class="clock tnum">{{ clock() }}</span>
+          </div>
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" (click)="toggleTimer()">
+              <app-icon [name]="running() ? 'pause' : 'play'" [size]="17" />{{ running() ? 'Pause' : finished() ? 'Restart timer' : 'Start timer' }}
+            </button>
+            @if (running() || remaining() !== total()) { <button type="button" class="btn btn-ghost" (click)="resetTimer()"><app-icon name="refresh" [size]="16" />Reset</button> }
+            <span class="sr-only" aria-live="polite">{{ finished() ? 'Timer finished' : '' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn btn-secondary" (click)="prev()" [disabled]="index() === 0"><app-icon name="arrow-left" [size]="17" />Back</button>
+      <button type="button" class="btn btn-soft" (click)="readAloud()" [attr.aria-pressed]="speaking()"><app-icon name="volume" [size]="17" />{{ speaking() ? 'Stop' : 'Read aloud' }}</button>
+      <button type="button" class="btn btn-primary" (click)="next()" [disabled]="isLast()">Next<app-icon name="arrow-right" [size]="17" /></button>
+    </div>
+
+    <button type="button" class="link-btn" (click)="showAll.set(!showAll())" [attr.aria-expanded]="showAll()">
+      {{ showAll() ? 'Hide' : 'Show' }} all steps <app-icon [name]="showAll() ? 'chevron-down' : 'chevron-right'" [size]="15" />
+    </button>
+    @if (showAll()) {
+      <ol class="all">
+        @for (st of steps(); track $index) { <li><strong>{{ st.title }}</strong><span>{{ st.detail }}</span></li> }
+      </ol>
+    }
+  </div>
+}

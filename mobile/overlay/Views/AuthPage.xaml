@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.AuthPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Sign in">
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="16" VerticalOptions="Center">
+            <Label Text="🩹" FontSize="56" HorizontalOptions="Center" />
+            <Label Text="Wound AI" FontSize="34" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Label Text="First-aid guidance from a photo. Not a medical diagnosis." Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+
+            <Border Padding="18,10">
+                <VerticalStackLayout Spacing="2">
+                    <Entry Placeholder="Name (optional)" Text="{Binding DisplayName}" IsVisible="{Binding IsRegister}" />
+                    <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+                    <Entry Placeholder="Password (8+ characters)" IsPassword="True" Text="{Binding Password}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding SubmitText}" Command="{Binding SubmitCommand}" IsEnabled="{Binding NotBusy}" />
+            <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" />
+            <Button Text="{Binding ToggleText}" Command="{Binding ToggleCommand}" Style="{StaticResource GhostButton}" />
+
+            <Label Text="If you're in danger or someone is badly hurt, call your local emergency number." Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

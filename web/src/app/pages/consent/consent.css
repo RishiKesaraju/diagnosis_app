@@ -1,0 +1,12 @@
+:host { display: block; }
+.wrap { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; }
+.box { width: min(600px, 100%); display: flex; flex-direction: column; gap: 18px; animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+.top { display: flex; align-items: center; gap: 12px; }
+.box h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.6rem); font-weight: 450; }
+.points { border-top: 1px solid var(--border-strong); }
+.points li { display: flex; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.points strong { display: block; margin-bottom: 3px; font: 550 1.15rem var(--font-head); }
+.points p { font-size: 14.5px; color: var(--text-2); }
+.n { font: 500 12px var(--font-mono); color: var(--accent); padding-top: 5px; min-width: 14px; }
+.agree { display: flex; gap: 12px; align-items: center; cursor: pointer; font-weight: 550; }
+.agree input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; cursor: pointer; }

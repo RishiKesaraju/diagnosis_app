@@ -1,0 +1,115 @@
+<div class="page">
+  <a class="back" routerLink="/"><app-icon name="arrow-left" [size]="17" />All wounds</a>
+
+  @if (error(); as err) {
+    <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="18" /><span class="grow">{{ err }}</span><button type="button" class="btn btn-sm btn-secondary" (click)="load()">Retry</button></div>
+  } @else if (!detail()) {
+    <div class="stack"><div class="skel" style="height:40px;width:320px"></div><div class="grid-main"><div class="skel" style="height:420px;border-radius:20px"></div><div class="skel" style="height:420px;border-radius:20px"></div></div></div>
+  } @else {
+    @let d = detail()!;
+    <div class="page-head">
+      <div class="grow">
+        <h1>{{ d.title }}</h1>
+        <div class="row-wrap meta">
+          @if (d.bodyLocation) { <span class="chip"><app-icon name="map-pin" [size]="13" />{{ d.bodyLocation }}</span> }
+          <span class="chip"><app-icon name="calendar" [size]="13" />Since {{ date(d.createdAt, { month: 'short', day: 'numeric' }) }}</span>
+          <span class="chip">{{ entries().length }} {{ entries().length === 1 ? 'check' : 'checks' }}</span>
+          @if (latest(); as l) { <span class="chip" [class]="'chip chip-' + latestTriage().tone"><app-icon [name]="latestTriage().icon" [size]="13" />{{ latestTriage().label }}</span> }
+        </div>
+      </div>
+      <div class="row-wrap head-actions">
+        <a class="btn btn-primary" routerLink="/check" [queryParams]="{ case: d.id }"><app-icon name="plus" [size]="18" />Add check</a>
+        <a class="btn btn-secondary" [routerLink]="['/wound', d.id, 'chat']"><app-icon name="message" [size]="18" />Ask</a>
+        <button type="button" class="btn btn-secondary" (click)="downloadPdf()" [disabled]="pdfBusy() || !entries().length">
+          @if (pdfBusy()) { <span class="spinner"></span> } @else { <app-icon name="download" [size]="18" /> }PDF report
+        </button>
+      </div>
+    </div>
+
+    @for (a of d.alerts; track a) {
+      <div class="alert alert-warn" role="alert"><app-icon name="alert" [size]="18" /><span>{{ a }}</span></div>
+    }
+
+    <div class="grid-main">
+      <div class="stack-lg">
+        <!-- ============ trend ============ -->
+        <section class="card card-pad-lg" aria-labelledby="t-h">
+          <div class="card-title">
+            <span class="card-icon"><app-icon name="activity" [size]="18" /></span><h2 id="t-h">Healing</h2>
+            @if (trendInfo(); as t) { <span class="chip right" [class]="'chip chip-' + t.tone"><app-icon [name]="t.icon" [size]="13" />{{ t.label }}</span> }
+          </div>
+          <p class="trend-msg">{{ d.trend.message }}</p>
+
+          @if (areaPoints().length) {
+            <div class="kpis">
+              <div><span class="eyebrow">Latest size</span><strong class="tnum">{{ area(latestArea()) }}</strong></div>
+              <div><span class="eyebrow">Since first photo</span>
+                <strong class="tnum" [class.good]="sinceFirst() !== null && sinceFirst()! < 0" [class.bad]="sinceFirst() !== null && sinceFirst()! > 0">
+                  {{ sinceFirst() === null ? '—' : (sinceFirst()! > 0 ? '+' : '') + rounded(sinceFirst()!) + '%' }}</strong></div>
+              <div><span class="eyebrow">Days tracked</span><strong class="tnum">{{ d.trend.daysTracked }}</strong></div>
+            </div>
+          }
+
+          @if (areaPoints().length >= 2) {
+            <app-line-chart [points]="areaPoints()" unit="cm²" label="Wound area" [decimals]="1" [target]="benchmark()" targetLabel="Half the starting size" />
+            <p class="xs muted bench"><app-icon name="info" [size]="14" /> Studies of chronic ulcers use roughly 50% smaller by week 4 as a benchmark. Minor injuries often heal faster, so treat this as a guide.</p>
+          } @else {
+            <div class="hint-box">
+              <app-icon name="ruler" [size]="20" />
+              <p class="small">{{ areaPoints().length === 0 ? 'Measure the wound on a check to start the size chart.' : 'Measure one more check to see the trend.' }}
+                @if (latest(); as l) { <a [routerLink]="['/wound', d.id, 'entry', l.id]">Open the latest check</a> }</p>
+            </div>
+          }
+        </section>
+
+        @if (painPoints().length >= 2) {
+          <section class="card card-pad-lg" aria-labelledby="p-h">
+            <div class="card-title"><span class="card-icon"><app-icon name="heart" [size]="18" /></span><h2 id="p-h">Pain</h2></div>
+            <app-line-chart [points]="painPoints()" unit="/ 10" label="Pain" [decimals]="0" [yMax]="10" color="var(--warn)" />
+          </section>
+        }
+
+        @if (entries().length >= 2 && first() && latest()) {
+          <section class="card card-pad-lg" aria-labelledby="c-h">
+            <div class="card-title"><span class="card-icon"><app-icon name="layers" [size]="18" /></span><h2 id="c-h">Then and now</h2></div>
+            <app-compare [beforeId]="first()!.id" [afterId]="latest()!.id" [beforeLabel]="'First · ' + date(first()!.createdAt, { month: 'short', day: 'numeric' })"
+                         [afterLabel]="'Latest · ' + date(latest()!.createdAt, { month: 'short', day: 'numeric' })" [ratio]="ratio()" />
+            <p class="xs muted bench">Drag the slider, or use the arrow keys, to compare.</p>
+          </section>
+        }
+      </div>
+
+      <!-- ============ timeline ============ -->
+      <section class="card card-pad tl" aria-labelledby="tl-h">
+        <div class="card-title"><span class="card-icon"><app-icon name="clock" [size]="18" /></span><h2 id="tl-h">Timeline</h2></div>
+        @if (!timeline().length) {
+          <div class="empty"><p class="muted">No checks yet.</p><a class="btn btn-primary btn-sm" routerLink="/check" [queryParams]="{ case: d.id }">Add the first check</a></div>
+        }
+        <ol class="list-clean items">
+          @for (e of timeline(); track e.id) {
+            <li>
+              <a class="item" [routerLink]="['/wound', d.id, 'entry', e.id]">
+                <span class="th"><app-entry-image [entryId]="e.id" alt="" /></span>
+                <span class="info">
+                  <span class="when">{{ dateTime(e.createdAt) }}</span>
+                  <span class="what">{{ e.isConfident ? pretty(e.label) : 'Unsure' }} <span class="muted">· {{ rel(e.createdAt) }}</span></span>
+                  <span class="chips">
+                    <span class="chip" [class]="'chip chip-' + triage(e.triageLevel).tone">{{ triage(e.triageLevel).label }}</span>
+                    @if (e.areaCm2 != null) { <span class="chip chip-primary tnum">{{ area(e.areaCm2) }}</span> }
+                    @if (e.painScore != null) { <span class="chip tnum">Pain {{ e.painScore }}/10</span> }
+                  </span>
+                  @if (e.note) { <span class="note">{{ e.note }}</span> }
+                </span>
+                <app-icon name="chevron-right" [size]="17" class="go" />
+              </a>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div class="danger-zone">
+      <button type="button" class="btn btn-ghost" (click)="remove()"><app-icon name="trash" [size]="17" />Delete this wound</button>
+    </div>
+  }
+</div>

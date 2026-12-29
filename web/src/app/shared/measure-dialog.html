@@ -1,0 +1,73 @@
+<dialog #dlg class="md" (close)="open.set(false)" (cancel)="open.set(false)">
+  <div class="dialog-panel panel">
+    <header class="head">
+      <div>
+        <h3>Measure wound size</h3>
+        <p class="small muted">Use a coin lying flat next to the wound for scale.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" (click)="close()" aria-label="Close"><app-icon name="x" [size]="20" /></button>
+    </header>
+
+    <div class="steps" role="tablist" aria-label="Measuring steps">
+      <button type="button" role="tab" class="st" [class.on]="step() === 'ref'" [attr.aria-selected]="step() === 'ref'" (click)="goRef()">
+        <span class="n">{{ refPts().length === 2 && step() !== 'ref' ? '✓' : '1' }}</span>Set scale
+      </button>
+      <span class="sep"></span>
+      <button type="button" role="tab" class="st" [class.on]="step() === 'outline'" [attr.aria-selected]="step() === 'outline'" [disabled]="refPts().length < 2" (click)="goOutline()">
+        <span class="n">2</span>Outline wound
+      </button>
+    </div>
+
+    <div class="body">
+      <div class="stage" #stage>
+        @if (loading()) { <div class="skel load"></div> }
+        <canvas #cv [class.hide]="loading()" (pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp()" (pointercancel)="onUp()"
+                aria-label="Photo of the wound. Tap to place measuring points." role="img"></canvas>
+      </div>
+
+      <div class="side">
+        <p class="hint" aria-live="polite"><app-icon name="target" [size]="18" />{{ hint() }}</p>
+
+        @if (step() === 'ref') {
+          <div class="field">
+            <label class="label" for="ref">What did you use for scale?</label>
+            <select id="ref" class="select" [ngModel]="refId()" (ngModelChange)="setRef($event)">
+              @for (o of objects; track o.id) { <option [value]="o.id">{{ o.label }} ({{ o.mm }} mm)</option> }
+              <option value="custom">Something else (enter size)</option>
+            </select>
+          </div>
+          @if (refId() === 'custom') {
+            <div class="field">
+              <label class="label" for="mm">Its width, in millimetres</label>
+              <input id="mm" class="input" type="number" min="1" max="500" step="0.1" [ngModel]="customMm()" (ngModelChange)="customMm.set(+$event)" />
+            </div>
+          }
+          <button type="button" class="btn btn-primary" [disabled]="refPts().length < 2" (click)="goOutline()">Next: outline the wound <app-icon name="arrow-right" [size]="17" /></button>
+        } @else {
+          <button type="button" class="btn btn-soft" (click)="auto()" [disabled]="autoBusy()">
+            @if (autoBusy()) { <span class="spinner"></span> } @else { <app-icon name="wand" [size]="18" /> } Auto-outline
+          </button>
+          @if (info(); as i) { <p class="small muted note">{{ i }}</p> }
+        }
+
+        <div class="row-wrap">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="undo()" [disabled]="(step() === 'ref' ? refPts() : poly()).length === 0"><app-icon name="undo" [size]="15" />Undo</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="clear()" [disabled]="(step() === 'ref' ? refPts() : poly()).length === 0">Clear</button>
+        </div>
+
+        @if (error(); as e) { <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="17" /><span>{{ e }}</span></div> }
+
+        <div class="result" [class.has]="live() != null">
+          <span class="eyebrow">Estimated area</span>
+          <strong class="tnum">{{ liveText() || '—' }}</strong>
+          <span class="small muted">{{ live() == null ? 'Set the scale and outline the wound.' : 'Updates as you adjust the points.' }}</span>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg" [disabled]="!canSave()" (click)="save()">
+          @if (busy()) { <span class="spinner"></span> } Save measurement
+        </button>
+        <p class="xs muted">Accurate only if the coin and wound are on the same flat surface and the camera faces them straight on. Treat it as an estimate.</p>
+      </div>
+    </div>
+  </div>
+</dialog>

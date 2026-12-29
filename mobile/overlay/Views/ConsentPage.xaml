@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.ConsentPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Before you start">
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="16">
+            <Label Text="Before you start" FontSize="30" FontAttributes="Bold" />
+            <Label Text="A few things to know about how this app works." Style="{StaticResource Muted}" />
+
+            <Border>
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="🩺  First-aid information only. This app does not diagnose and can be wrong." />
+                    <Label Text="🚨  In an emergency, or if you're worried, call 911 (or your local number) or see a clinician." />
+                    <Label Text="📷  Photos are saved on your server with location and device data removed. They are used only to analyze your wound unless you choose to share one to improve the app." />
+                    <Label Text="🗑  You can delete any wound, or your whole account, at any time from the Account tab." />
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <CheckBox IsChecked="{Binding Agreed}" VerticalOptions="Center" />
+                <Label Grid.Column="1" VerticalOptions="Center" Text="I understand this is not medical advice or a diagnosis." />
+            </Grid>
+
+            <Button Text="Continue" Command="{Binding ContinueCommand}" IsEnabled="{Binding Agreed}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

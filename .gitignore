@@ -1,0 +1,15 @@
+bin/
+obj/
+*.db
+storage/
+.env
+appsettings.Secrets.json
+*.user
+.vs/
+.idea/
+.venv/
+__pycache__/
+training/data/
+training/artifacts/
+src/WoundAI.Api/model/*.onnx
+mobile/WoundAI.Mobile/

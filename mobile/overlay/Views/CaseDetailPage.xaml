@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.CaseDetailPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WoundAI.Mobile.ViewModels" Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding TrendTitle}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding TrendMessage}" />
+                    <GraphicsView Drawable="{Binding Sparkline}" HeightRequest="90" IsVisible="{Binding HasSparkline}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="{StaticResource Warn}" Stroke="Transparent" IsVisible="{Binding HasAlerts}">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Alerts}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate><Label Text="{Binding ., StringFormat='⚠️ {0}'}" TextColor="White" /></DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="{Binding HasCompare}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Then and now" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto">
+                        <Image Source="{Binding BeforeImage}" Aspect="AspectFit" HeightRequest="170" />
+                        <Image Grid.Column="1" Source="{Binding AfterImage}" Aspect="AspectFit" HeightRequest="170" />
+                        <Label Grid.Row="1" Text="{Binding BeforeLabel}" Style="{StaticResource Muted}" FontSize="11" HorizontalTextAlignment="Center" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding AfterLabel}" Style="{StaticResource Muted}" FontSize="11" HorizontalTextAlignment="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="➕ Add check" Command="{Binding AddCheckCommand}" />
+                <Button Grid.Column="1" Text="💬 Ask" Command="{Binding ChatCommand}" Style="{StaticResource SecondaryButton}" />
+            </Grid>
+            <Button Text="📄 Share PDF report" Command="{Binding ShareReportCommand}" IsEnabled="{Binding NotBusy}" Style="{StaticResource SecondaryButton}" />
+            <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" />
+            <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+
+            <Label Text="Timeline" Style="{StaticResource SectionTitle}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Entries}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CaseDetailViewModel}}, Path=OpenEntryCommand}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding TimelineTitle}" FontAttributes="Bold" />
+                                <Label Text="{Binding TimelineSubtitle}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding DiaryText}" FontSize="13" IsVisible="{Binding HasDiary}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button Text="Delete this wound" Command="{Binding DeleteCommand}" Style="{StaticResource GhostButton}" TextColor="{StaticResource Danger}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

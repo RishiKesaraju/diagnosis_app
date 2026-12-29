@@ -1,0 +1,24 @@
+.md { margin: auto; }
+.panel { width: min(1060px, calc(100vw - 24px)); padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.steps { display: flex; align-items: center; gap: 10px; }
+.sep { flex: none; width: 28px; height: 2px; background: var(--border-strong); border-radius: 2px; }
+.st { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 14px 0 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-weight: 650; font-size: 14px; cursor: pointer; }
+.st:disabled { opacity: .5; cursor: not-allowed; }
+.st .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: var(--surface-3); font: 500 12px var(--font-mono); }
+.st.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+.st.on .n { background: var(--primary); color: var(--primary-contrast); }
+
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.stage { display: flex; justify-content: center; align-items: flex-start; min-width: 0; background: var(--surface-3); border-radius: 10px; padding: 8px; min-height: 280px; }
+.load { width: 100%; height: 320px; }
+canvas { display: block; border-radius: 10px; touch-action: none; cursor: crosshair; max-width: 100%; }
+canvas.hide { display: none; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.hint { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 14.5px; padding: 12px 14px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-text); }
+.hint app-icon { margin-top: 1px; }
+.note { margin-top: -6px; }
+.result { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-strong); }
+.result strong { font: 500 1.9rem/1.15 var(--font-mono); color: var(--muted); }
+.result.has strong { color: var(--text); }
+@media (max-width: 860px) { .body { grid-template-columns: minmax(0, 1fr); } .panel { padding: 16px; } }

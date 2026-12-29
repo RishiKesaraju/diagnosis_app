@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="WoundAI.Mobile.AppShell" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:WoundAI.Mobile.Views"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}"
+       Shell.TitleColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
+       Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}"
+       Shell.TabBarTitleColor="{StaticResource Primary}"
+       Shell.TabBarForegroundColor="{StaticResource Primary}"
+       Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}">
+
+    <ShellContent Route="auth" ContentTemplate="{DataTemplate views:AuthPage}" Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
+    <ShellContent Route="consent" ContentTemplate="{DataTemplate views:ConsentPage}" Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
+
+    <TabBar Route="main">
+        <ShellContent Title="Home" Icon="tab_home.png" Route="cases" ContentTemplate="{DataTemplate views:CasesPage}" />
+        <ShellContent Title="Check" Icon="tab_check.png" Route="capture" ContentTemplate="{DataTemplate views:CapturePage}" />
+        <ShellContent Title="Account" Icon="tab_account.png" Route="settings" ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+</Shell>

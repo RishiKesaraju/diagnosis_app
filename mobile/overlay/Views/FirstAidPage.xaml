@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.FirstAidPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Guided first aid">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="18" RowSpacing="14">
+        <Label Text="{Binding Progress}" Style="{StaticResource Muted}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+                <Border Padding="22">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="{Binding Current.Title}" FontSize="26" FontAttributes="Bold" />
+                        <Label Text="{Binding Current.Detail}" FontSize="19" LineHeight="1.25" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border IsVisible="{Binding HasTimer}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{Binding TimerText}" FontSize="54" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Button Text="⏱ Start timer" Command="{Binding StartTimerCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="🔊 Read aloud" Command="{Binding SpeakCommand}" Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Text="Back" Command="{Binding BackCommand}" IsEnabled="{Binding CanBack}" Style="{StaticResource SecondaryButton}" />
+            <Button Grid.Column="1" Text="{Binding NextText}" Command="{Binding NextCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,14 @@
+<header class="top no-print">
+  <a routerLink="/" class="brand" aria-label="Wound AI home"><app-logo [size]="28" /><span>Wound AI</span></a>
+  <a class="sos" href="tel:911"><app-icon name="phone" [size]="15" />911</a>
+</header>
+
+@if (healthSvc.health()?.demo) { <p class="demo no-print" role="status">Demo mode: AI results are simulated</p> }
+
+<main id="main"><router-outlet /></main>
+
+<nav class="dock no-print" aria-label="Main">
+  <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" aria-label="Home"><app-icon name="home" [size]="23" /></a>
+  <a routerLink="/check" class="shoot" aria-label="New check"><app-icon name="camera" [size]="25" /></a>
+  <a routerLink="/account" routerLinkActive="on" aria-label="Account"><app-icon name="user" [size]="23" /></a>
+</nav>

@@ -1,0 +1,10 @@
+.profile { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pname { font-size: 1.1rem; }
+.av { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-2); font: 500 1.5rem var(--font-head); flex: none; }
+.seg.wide { display: grid; grid-auto-flow: column; width: 100%; }
+.seg.wide button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.pv { display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text-2); }
+.pv li { display: flex; gap: 10px; align-items: flex-start; }
+.pv app-icon { color: var(--ok); margin-top: 3px; }
+.danger { border-color: color-mix(in srgb, var(--danger) 22%, var(--border)); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.dz { background: var(--danger-soft); color: var(--danger-text); }

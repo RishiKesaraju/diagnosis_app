@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.SettingsPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Account">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Account" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding SignedInAs}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Server address" Style="{StaticResource SectionTitle}" />
+                    <Label Style="{StaticResource Muted}" Text="Simulator: http://localhost:5080. Android emulator: http://10.0.2.2:5080. Real phone: your computer's LAN IP, e.g. http://192.168.1.20:5080." />
+                    <Entry Text="{Binding ApiUrl}" Keyboard="Url" />
+                    <Button Text="Save and test connection" Command="{Binding SaveAndTestCommand}" IsEnabled="{Binding NotBusy}" Style="{StaticResource SecondaryButton}" />
+                    <Label Text="{Binding Status}" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Privacy" Style="{StaticResource SectionTitle}" />
+                    <Label Style="{StaticResource Muted}" Text="Photos are stored on your server with location and device data removed. They're only used to analyze your wound unless you choose to share one to improve the model. You can delete any wound, or your whole account, at any time." />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Sign out" Command="{Binding LogoutCommand}" Style="{StaticResource SecondaryButton}" />
+            <Button Text="Delete my account and all data" Command="{Binding DeleteAccountCommand}" Style="{StaticResource GhostButton}" TextColor="{StaticResource Danger}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

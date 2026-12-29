@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.CapturePage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="New check">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Which wound is this?" Style="{StaticResource SectionTitle}" />
+                    <Picker ItemsSource="{Binding Cases}" SelectedItem="{Binding SelectedCase}" ItemDisplayBinding="{Binding Title}" />
+                    <Entry Placeholder="Name it (e.g. Left knee scrape)" Text="{Binding NewCaseTitle}" IsVisible="{Binding IsNewCase}" />
+                    <Picker Title="Where on the body? (optional)" ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" IsVisible="{Binding IsNewCase}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Photo" Style="{StaticResource SectionTitle}" />
+                    <Border Padding="0" HeightRequest="230" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light=#EEF3F4, Dark=#10171B}">
+                        <Grid>
+                            <Image Source="{Binding Photo}" Aspect="AspectFit" />
+                            <Label Text="No photo yet" IsVisible="{Binding NoPhoto}" Style="{StaticResource Muted}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Text="📷 Take photo" Command="{Binding TakePhotoCommand}" />
+                        <Button Grid.Column="1" Text="🖼 Library" Command="{Binding PickPhotoCommand}" Style="{StaticResource SecondaryButton}" />
+                    </Grid>
+                    <Label Style="{StaticResource Muted}" Text="Good light, hold steady, and fill about a third of the frame. To measure size later, lay a coin flat next to the wound." />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="How is it today?" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Text="Record my pain level" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding TrackPain}" />
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding TrackPain}" Spacing="2">
+                        <Label Text="{Binding PainText}" FontAttributes="Bold" />
+                        <Slider Minimum="0" Maximum="10" Value="{Binding PainValue}" MinimumTrackColor="{StaticResource Primary}" ThumbColor="{StaticResource Primary}" />
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Text="I changed the dressing" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding DressingChanged}" />
+                    </Grid>
+                    <Entry Placeholder="Note (optional), e.g. itchy, less red" Text="{Binding Note}" MaxLength="300" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Anything that applies?" Style="{StaticResource SectionTitle}" />
+                    <Label Text="These answers can raise how urgent the advice is." Style="{StaticResource Muted}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Symptoms}" Margin="0,6,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,7" ColumnSpacing="10">
+                                    <Label Text="{Binding Text}" VerticalOptions="Center" FontSize="14" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding IsOn}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+            <Button Text="Analyze" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding NotBusy}" />
+            <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" />
+            <Label Style="{StaticResource Muted}" HorizontalTextAlignment="Center"
+                   Text="Photos are saved without location or device data. First-aid information only, not a diagnosis." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

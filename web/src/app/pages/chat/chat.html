@@ -1,0 +1,57 @@
+<div class="chat-page">
+  <header class="top">
+    <a class="back" [routerLink]="['/wound', id()]" aria-label="Back to wound"><app-icon name="arrow-left" [size]="18" /></a>
+    <div class="who">
+      <span class="bot"><app-icon name="sparkles" [size]="18" /></span>
+      <div>
+        <h1>First-aid assistant</h1>
+        <p class="small muted truncate">
+          @if (detail(); as d) { About {{ d.title }}
+            @if (latest(); as l) { · {{ l.isConfident ? pretty(l.label) : 'Unsure' }} · {{ triage(l.triageLevel).label }} }
+          } @else { Loading… }
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div class="scroll" #scroller>
+    <div class="inner">
+      @if (offline()) {
+        <div class="alert alert-info"><app-icon name="info" [size]="18" /><span>The AI assistant isn't set up on this server, so replies are basic safety guidance based on your latest check.</span></div>
+      }
+      <div class="alert alert-warn"><app-icon name="alert" [size]="18" /><span>General first-aid information, not medical advice. For emergencies call 911.</span></div>
+
+      @if (loading()) {
+        <div class="skel" style="height:64px;width:70%;border-radius:18px"></div><div class="skel" style="height:64px;width:55%;margin-left:auto;border-radius:18px"></div>
+      }
+
+      @if (showSuggestions()) {
+        <div class="welcome">
+          <div class="bot big"><app-icon name="sparkles" [size]="26" /></div>
+          <h2>Ask me about this wound</h2>
+          <p class="muted">I know your latest check, the urgency result and how it's healing. I can explain what to expect and when to get help.</p>
+          <div class="chips">@for (s of suggestions; track s) { <button type="button" class="chip chip-btn" (click)="send(s)">{{ s }}</button> }</div>
+        </div>
+      }
+
+      @for (m of messages(); track $index) {
+        <div class="msg" [class.me]="m.role === 'user'">
+          @if (m.role === 'assistant') { <span class="bot sm"><app-icon name="sparkles" [size]="14" /></span> }
+          <div class="bubble"><p>{{ m.content }}</p><time class="xs">{{ time(m.createdAt) }}</time></div>
+        </div>
+      }
+      @if (sending()) {
+        <div class="msg"><span class="bot sm"><app-icon name="sparkles" [size]="14" /></span><div class="bubble typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div></div>
+      }
+      @if (error(); as e) { <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="18" /><span>{{ e }}</span></div> }
+    </div>
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    <div class="composer-in">
+      <textarea #box class="textarea" rows="1" placeholder="Ask about this wound…" aria-label="Your message" maxlength="1000"
+                [ngModel]="draft()" (ngModelChange)="draft.set($event); grow()" name="m" (keydown)="onKey($event)"></textarea>
+      <button type="submit" class="btn btn-primary btn-icon" [disabled]="!canSend()" aria-label="Send message"><app-icon name="send" [size]="19" /></button>
+    </div>
+  </form>
+</div>

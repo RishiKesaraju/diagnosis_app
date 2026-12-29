@@ -1,0 +1,53 @@
+<div class="page page-narrow">
+  <div class="page-head"><div><p class="eyebrow">Account</p><h1>Your account</h1></div></div>
+
+  <div class="stack">
+    <section class="card card-pad profile">
+      <span class="av">{{ auth.initial() }}</span>
+      <div class="grow">
+        <h2 class="pname">{{ auth.name() || 'Your account' }}</h2>
+        <p class="muted small">{{ auth.email() }}</p>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="signOut()"><app-icon name="logout" [size]="17" />Sign out</button>
+    </section>
+
+    <section class="card card-pad" aria-labelledby="ap-h">
+      <div class="card-title"><span class="card-icon"><app-icon name="sun" [size]="18" /></span><h3 id="ap-h">Appearance</h3></div>
+      <div class="seg wide" role="group" aria-label="Theme">
+        @for (m of modes; track m.id) {
+          <button type="button" [class.on]="theme.mode() === m.id" [attr.aria-pressed]="theme.mode() === m.id" (click)="theme.set(m.id)"><app-icon [name]="m.icon" [size]="16" />{{ m.label }}</button>
+        }
+      </div>
+    </section>
+
+    <section class="card card-pad" aria-labelledby="sv-h">
+      <div class="card-title"><span class="card-icon"><app-icon name="activity" [size]="18" /></span><h3 id="sv-h">Service status</h3></div>
+      @if (healthSvc.health(); as h) {
+        <div class="kv"><span>Server</span><span class="chip chip-ok"><app-icon name="check" [size]="13" [stroke]="3" />Connected</span></div>
+        <div class="kv"><span>Photo analysis</span>
+          <span class="chip" [class.chip-ok]="h.modelReady && !h.demo" [class.chip-warn]="h.demo || !h.modelReady">{{ !h.modelReady ? 'Model missing' : h.demo ? 'Demo (simulated)' : 'Trained model' }}</span></div>
+        <div class="kv"><span>Automatic outline</span>
+          <span class="chip" [class.chip-ok]="h.segmenterReady && !h.segmenterDemo" [class.chip-warn]="!h.segmenterReady || h.segmenterDemo">{{ !h.segmenterReady ? 'Not installed' : h.segmenterDemo ? 'Demo (simulated)' : 'Trained model' }}</span></div>
+        <div class="kv"><span>Chat assistant</span>
+          <span class="chip" [class.chip-ok]="h.llm !== 'offline'" [class.chip-warn]="h.llm === 'offline'">{{ h.llm === 'offline' ? 'Basic guidance only' : 'AI assistant on' }}</span></div>
+      } @else {
+        <p class="small muted">Couldn't reach the server.</p>
+      }
+    </section>
+
+    <section class="card card-pad" aria-labelledby="pv-h">
+      <div class="card-title"><span class="card-icon"><app-icon name="lock" [size]="18" /></span><h3 id="pv-h">Privacy and your data</h3></div>
+      <ul class="list-clean pv">
+        <li><app-icon name="check" [size]="16" [stroke]="2.6" />Photos are saved with location and device data removed.</li>
+        <li><app-icon name="check" [size]="16" [stroke]="2.6" />They are used only to analyze your wound, unless you choose to share one to improve the model.</li>
+        <li><app-icon name="check" [size]="16" [stroke]="2.6" />You can delete any wound, or your whole account, at any time.</li>
+      </ul>
+    </section>
+
+    <section class="card card-pad danger" aria-labelledby="dz-h">
+      <div class="card-title"><span class="card-icon dz"><app-icon name="trash" [size]="18" /></span><h3 id="dz-h">Delete account</h3></div>
+      <p class="small muted">Permanently delete your account and all of your wounds, photos, measurements and chats.</p>
+      <button type="button" class="btn btn-danger-soft" (click)="deleteAccount()"><app-icon name="trash" [size]="17" />Delete my account and data</button>
+    </section>
+  </div>
+</div>

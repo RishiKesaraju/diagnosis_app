@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.MeasurePage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Measure size">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="12" RowSpacing="8">
+        <Picker x:Name="RefPicker" Title="Reference object in the photo" />
+        <Label x:Name="Instruction" FontAttributes="Bold" />
+        <Grid Grid.Row="2">
+            <Image x:Name="Photo" Aspect="AspectFit" />
+            <GraphicsView x:Name="Overlay" />
+        </Grid>
+        <VerticalStackLayout Grid.Row="3" Spacing="8">
+            <Label x:Name="InfoLabel" Style="{StaticResource Muted}" IsVisible="False" />
+            <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
+            <Button x:Name="AutoBtn" Text="✨ Auto-outline the wound" Style="{StaticResource SecondaryButton}" Clicked="OnAuto" IsVisible="False" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Text="Undo" Clicked="OnUndo" />
+                <Button Grid.Column="1" x:Name="NextBtn" Text="Next" Clicked="OnNext" />
+                <Button Grid.Column="2" x:Name="FinishBtn" Text="Finish" Clicked="OnFinish" IsEnabled="False" />
+            </Grid>
+            <Label FontSize="11" Text="Accuracy depends on the coin and wound being on the same flat surface and the camera facing it straight on. Treat it as an estimate." />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

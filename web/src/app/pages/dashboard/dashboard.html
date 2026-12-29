@@ -1,0 +1,47 @@
+<div class="page">
+  <header>
+    <p class="muted">{{ today }}</p>
+    <h1>{{ hello() }}</h1>
+  </header>
+
+  @if (error(); as err) {
+    <div class="alert alert-danger" role="alert"><span class="grow">{{ err }}</span><button type="button" class="btn btn-sm btn-secondary" (click)="load()">Retry</button></div>
+  }
+
+  @if (cases() === null) {
+    <div class="skel" style="height:380px;border-radius:28px"></div>
+  } @else if (focus(); as f) {
+    <a class="focus" [routerLink]="['/wound', f.id]">
+      <span class="photo">@if (f.latestEntryId) { <app-entry-image [entryId]="f.latestEntryId" [alt]="'Latest photo of ' + f.title" /> }</span>
+      <span class="info">
+        <span class="name">{{ f.title }}</span>
+        @if (f.latestTriage) { <span class="state"><span class="dot" [class]="'dot dot-' + triage(f.latestTriage).tone"></span>{{ triage(f.latestTriage).label }}@if (trend(f.trend); as t) { · {{ t.label }} }</span> }
+        <span class="foot">
+          <span class="muted">{{ f.nextCheckText }}</span>
+          @if (lastArea(f) !== null) { <span class="size"><app-sparkline [values]="f.areaHistory" /><b class="tnum">{{ areaText(lastArea(f)) }}</b></span> }
+        </span>
+      </span>
+    </a>
+
+    @if (others().length) {
+      <h2>Other wounds</h2>
+      <div class="list">
+        @for (c of others(); track c.id) {
+          <a class="row-item" [routerLink]="['/wound', c.id]">
+            <span class="thumb">@if (c.latestEntryId) { <app-entry-image [entryId]="c.latestEntryId" alt="" /> }</span>
+            <span class="grow"><b>{{ c.title }}</b><small class="muted">{{ c.nextCheckText }}</small></span>
+            @if (c.latestTriage) { <span class="dot" [class]="'dot dot-' + triage(c.latestTriage).tone" [attr.title]="triage(c.latestTriage).label"></span><span class="sr-only">{{ triage(c.latestTriage).label }}</span> }
+          </a>
+        }
+      </div>
+    }
+  } @else if (!error()) {
+    <div class="card empty">
+      <h2>No wounds yet</h2>
+      <p class="muted">Take a photo to get an urgency check and start tracking.</p>
+      <a routerLink="/check" class="btn btn-primary">Take a photo</a>
+    </div>
+  }
+
+  <p class="muted small note">Bleeding that won't stop, something stuck in the wound, or numbness? <a href="tel:911">Call 911</a>.</p>
+</div>

@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    ports: ["5080:8080"]
+    environment:
+      # Put real values in a .env file next to this file (never commit it).
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (32+ random chars)}
+      Llm__ApiKey: ${LLM_API_KEY:-}
+      Admin__Key: ${ADMIN_KEY:-}
+    volumes:
+      - ./src/WoundAI.Api/model:/app/model:ro
+      - wound_storage:/app/storage
+      - wound_db:/data
+volumes:
+  wound_storage:
+  wound_db:

@@ -1,0 +1,21 @@
+<main class="wrap">
+  <div class="box">
+    <div class="top"><app-logo [size]="34" /><span class="eyebrow">Before you start</span></div>
+    <h1>Four things to know first.</h1>
+    <ol class="points list-clean">
+      <li><span class="n">1</span><div><strong>This is first-aid information, not a diagnosis.</strong><p>Photo analysis can be wrong. It never replaces a clinician.</p></div></li>
+      <li><span class="n">2</span><div><strong>In an emergency, call 911.</strong><p>If bleeding won't stop, something is stuck in the wound, or you're worried, get help first. Don't wait for the app.</p></div></li>
+      <li><span class="n">3</span><div><strong>Your photos stay private.</strong><p>Location and device data are removed. Photos are used only to analyze your wound, unless you choose to share one to improve the model.</p></div></li>
+      <li><span class="n">4</span><div><strong>You're in control.</strong><p>Delete any wound, or your whole account and every photo, from the Account page.</p></div></li>
+    </ol>
+
+    <label class="agree">
+      <input type="checkbox" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
+      <span>I understand this is not medical advice or a diagnosis.</span>
+    </label>
+
+    <button type="button" class="btn btn-primary btn-lg btn-block" [disabled]="!agreed()" (click)="cont()">
+      Continue <app-icon name="arrow-right" [size]="18" />
+    </button>
+  </div>
+</main>

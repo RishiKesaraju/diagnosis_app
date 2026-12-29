@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.ResultPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Result">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <Border BackgroundColor="{StaticResource Warn}" Stroke="Transparent" Padding="14,10" IsVisible="{Binding IsDemo}">
+                <Label Text="🧪 Demo mode: this result is simulated and has no medical meaning." TextColor="White" FontSize="13" />
+            </Border>
+
+            <Border BackgroundColor="{Binding HeadlineColor}" Stroke="Transparent" Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding Headline}" TextColor="White" FontSize="22" FontAttributes="Bold" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reasons}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate><Label Text="{Binding ., StringFormat='• {0}'}" TextColor="White" FontSize="14" /></DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="📞 Call emergency services" Command="{Binding CallEmergencyCommand}" IsVisible="{Binding CanCallEmergency}" Style="{StaticResource DangerButton}" />
+            <Button Text="📍 Find urgent care near me" Command="{Binding FindCareCommand}" IsVisible="{Binding CanFindCare}" Style="{StaticResource SecondaryButton}" />
+
+            <Border Padding="0">
+                <VerticalStackLayout>
+                    <Image Source="{Binding DisplayImage}" Aspect="AspectFit" HeightRequest="280" />
+                    <Grid ColumnDefinitions="Auto,*" Padding="14,8" ColumnSpacing="10" IsVisible="{Binding HasHeatmap}">
+                        <Switch IsToggled="{Binding ShowHeatmap}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Show where the AI looked" VerticalOptions="Center" FontSize="14" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding TopKScores}" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="110,*,48" ColumnSpacing="8">
+                                    <Label Text="{Binding Name}" FontSize="13" VerticalOptions="Center" />
+                                    <ProgressBar Grid.Column="1" Progress="{Binding Fraction}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding Percent}" FontSize="13" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding QualityTips}" IsVisible="{Binding HasQualityTips}" Margin="0,6,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate><Label Text="{Binding ., StringFormat='📷 {0}'}" TextColor="{StaticResource Warn}" FontSize="13" /></DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding AreaText}" />
+                    <Button Text="📏 Measure size" Command="{Binding MeasureCommand}" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="🩹 Guided first aid" Command="{Binding FirstAidCommand}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="💬 Ask" Command="{Binding ChatCommand}" Style="{StaticResource SecondaryButton}" />
+                <Button Grid.Column="1" Text="📈 Timeline" Command="{Binding TimelineCommand}" Style="{StaticResource SecondaryButton}" />
+            </Grid>
+            <Button Text="This looks wrong" Command="{Binding WrongResultCommand}" Style="{StaticResource GhostButton}" />
+            <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+            <Label Style="{StaticResource Muted}" HorizontalTextAlignment="Center"
+                   Text="First-aid information only. Not a medical diagnosis. Photo analysis can be wrong. If you're worried, see a clinician." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

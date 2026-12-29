@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="WoundAI.Mobile.Views.ChatPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WoundAI.Mobile.ViewModels" Title="Assistant">
+    <Grid RowDefinitions="*,Auto,Auto,Auto" Padding="12" RowSpacing="8">
+        <CollectionView x:Name="List" ItemsSource="{Binding Messages}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="{Binding Bubble}" Stroke="Transparent" Padding="12" Margin="0,4"
+                            StrokeShape="RoundRectangle 16" HorizontalOptions="{Binding Align}" MaximumWidthRequest="300">
+                        <Label Text="{Binding Content}" TextColor="Black" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" HeightRequest="24" />
+
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding ShowSuggestions}">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Suggestions}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Button Text="{Binding .}" Style="{StaticResource ChipButton}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChatViewModel}}, Path=AskCommand}"
+                                CommandParameter="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="3" Spacing="6">
+            <Label Text="{Binding Error}" TextColor="{StaticResource Danger}" IsVisible="{Binding HasError}" />
+            <Border Padding="12,2">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry Placeholder="Ask about this wound…" Text="{Binding Draft}" ReturnCommand="{Binding SendCommand}" />
+                    <Button Grid.Column="1" Text="Send" Command="{Binding SendCommand}" HeightRequest="40" CornerRadius="12" />
+                </Grid>
+            </Border>
+            <Label Style="{StaticResource Muted}" FontSize="11" HorizontalTextAlignment="Center" Text="General first-aid info, not medical advice. For emergencies call your local number." />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

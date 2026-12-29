@@ -1,0 +1,163 @@
+<div class="page">
+  @if (!entry() && loadError()) {
+    <div class="alert alert-danger" role="alert"><app-icon name="alert" [size]="18" /><span>{{ loadError() }}</span></div>
+    <p><a routerLink="/" class="btn btn-secondary">Back to home</a></p>
+  } @else if (!entry()) {
+    <div class="stack">
+      <div class="skel" style="height:24px;width:180px"></div>
+      <div class="skel" style="height:180px;border-radius:24px"></div>
+      <div class="grid-main"><div class="skel" style="height:360px;border-radius:20px"></div><div class="skel" style="height:360px;border-radius:20px"></div></div>
+    </div>
+  } @else {
+    @let e = entry()!;
+    <a class="back" [routerLink]="['/wound', id()]"><app-icon name="arrow-left" [size]="17" />{{ detail()?.title ?? 'Back' }}</a>
+
+
+    <!-- ============ urgency ============ -->
+    <section class="tri" [class]="'tri tri-' + meta().tone" aria-labelledby="tri-h">
+      <div class="tri-icon"><app-icon [name]="meta().icon" [size]="34" /></div>
+      <div class="tri-body">
+        <p class="eyebrow">Urgency check · {{ fmt(e.createdAt) }}</p>
+        <h1 id="tri-h">{{ e.triageHeadline }}</h1>
+        @if (e.reasons.length) {
+          <ul class="reasons">@for (r of e.reasons; track r) { <li>{{ r }}</li> }</ul>
+        } @else {
+          <p class="calm">No warning signs were reported, and the photo didn't raise any.</p>
+        }
+        @if (e.triageLevel !== 'HomeCare') {
+          <div class="row-wrap tri-actions">
+            @if (e.triageLevel === 'Emergency') {
+              <a class="btn btn-white btn-lg" href="tel:911"><app-icon name="phone" [size]="19" />Call 911</a>
+            }
+            <a class="btn btn-lg" [class.btn-secondary]="e.triageLevel === 'Emergency'" [class.btn-primary]="e.triageLevel !== 'Emergency'" [href]="mapsUrl" target="_blank" rel="noopener">
+              <app-icon name="map-pin" [size]="19" />Find urgent care near me
+            </a>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="cols">
+      <div class="col">
+      <!-- ============ first aid ============ -->
+      <section class="o1 card card-pad-lg" aria-labelledby="fa-h">
+        <div class="card-title"><span class="card-icon"><app-icon name="first-aid" [size]="19" /></span><h2 id="fa-h">Guided first aid</h2></div>
+        <app-first-aid [steps]="e.firstAid" />
+      </section>
+
+        <!-- ============ diary ============ -->
+        <section class="o5 card card-pad" aria-labelledby="dy-h">
+          <div class="card-title"><span class="card-icon"><app-icon name="heart" [size]="18" /></span><h3 id="dy-h">Diary</h3>
+            <button type="button" class="btn btn-ghost btn-sm right" (click)="openDiary()"><app-icon name="pencil" [size]="15" />Edit</button></div>
+          @if (e.painScore == null && !e.note && !e.dressingChanged) {
+            <p class="small muted">No pain, notes or dressing change recorded for this check.</p>
+          } @else {
+            <div class="kv"><span>Pain</span><span class="tnum strong">{{ e.painScore == null ? 'Not recorded' : e.painScore + ' / 10' }}</span></div>
+            <div class="kv"><span>Dressing changed</span><span class="strong">{{ e.dressingChanged ? 'Yes' : 'No' }}</span></div>
+            @if (e.note) { <div class="kv"><span>Note</span><span class="strong note-text">{{ e.note }}</span></div> }
+          }
+        </section>
+
+        <!-- ============ actions ============ -->
+        <section class="o6 card card-pad actions">
+          <a class="btn btn-soft btn-block" [routerLink]="['/wound', id(), 'chat']"><app-icon name="message" [size]="18" />Ask the assistant</a>
+          <a class="btn btn-secondary btn-block" [routerLink]="['/wound', id()]"><app-icon name="activity" [size]="18" />See the healing timeline</a>
+          <a class="btn btn-secondary btn-block" [routerLink]="['/check']" [queryParams]="{ case: id() }"><app-icon name="camera" [size]="18" />Add another check</a>
+          <button type="button" class="btn btn-ghost btn-block danger" (click)="remove()"><app-icon name="trash" [size]="17" />Delete this check</button>
+        </section>
+      </div>
+      <div class="col side">
+        <!-- ============ photo ============ -->
+        <section class="o2 card card-pad" aria-label="Photo">
+          <div class="row spread photo-head">
+            <h3>Photo</h3>
+            @if (e.hasHeatmap) {
+              <div class="seg" role="group" aria-label="Photo view">
+                <button type="button" [class.on]="view() === 'photo'" (click)="view.set('photo')" [attr.aria-pressed]="view() === 'photo'">Photo</button>
+                <button type="button" [class.on]="view() === 'heat'" (click)="view.set('heat')" [attr.aria-pressed]="view() === 'heat'">Where the AI looked</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="photo" [style.aspect-ratio]="e.width + ' / ' + e.height" (click)="lightboxOpen.set(true)" aria-label="Enlarge photo">
+            <app-entry-image [entryId]="e.id" [kind]="view() === 'heat' ? 'heat' : 'photo'" fit="contain" alt="Your wound photo" />
+            <span class="zoom"><app-icon name="expand" [size]="16" /></span>
+          </button>
+          @if (view() === 'heat') { <p class="xs muted note">Warmer colors mark the parts of the photo that influenced the AI most. It's an explanation aid, not a diagnosis.</p> }
+        </section>
+
+        <!-- ============ AI ============ -->
+        <section class="o3 card card-pad" aria-labelledby="ai-h">
+          <div class="card-title"><span class="card-icon"><app-icon name="sparkles" [size]="18" /></span><h3 id="ai-h">What the AI sees</h3>@if (demo()) { <span class="chip chip-warn right">Simulated</span> }</div>
+          <p class="strong ai-title">{{ aiTitle() }}</p>
+          <p class="small muted">{{ aiSub() }}</p>
+          <ul class="bars list-clean" aria-label="Candidate wound types">
+            @for (s of e.topK; track s.label; let i = $index) {
+              <li [class.top]="i === 0 && e.isConfident">
+                <span class="nm">{{ pretty(s.label) }}</span>
+                <span class="bar"><span [style.width.%]="s.probability * 100"></span></span>
+                <span class="pc tnum">{{ pct(s.probability) }}</span>
+              </li>
+            }
+          </ul>
+          @if (e.quality && e.quality.tips.length) {
+            <div class="stack-sm tips">
+              @for (t of e.quality.tips; track t) { <div class="alert alert-warn"><app-icon name="camera" [size]="17" /><span>{{ t }}</span></div> }
+            </div>
+          }
+          <button type="button" class="btn btn-ghost btn-sm wrong" (click)="openFeedback()"><app-icon name="pencil" [size]="15" />This looks wrong</button>
+        </section>
+
+        <!-- ============ measurement ============ -->
+        <section class="o4 card card-pad" aria-labelledby="m-h">
+          <div class="card-title"><span class="card-icon"><app-icon name="ruler" [size]="18" /></span><h3 id="m-h">Size</h3></div>
+          @if (e.areaCm2 != null) {
+            <div class="big tnum">{{ areaText(e.areaCm2) }}</div>
+            @if (areaChange() !== null) {
+              <p class="small" [class.good]="areaChange()! < 0" [class.bad]="areaChange()! > 0">
+                <app-icon [name]="areaChange()! <= 0 ? 'trend-down' : 'trend-up'" [size]="15" />
+                {{ areaChange()! > 0 ? '+' : '' }}{{ areaChange() }}% since the previous measurement
+              </p>
+            }
+            <button type="button" class="btn btn-secondary btn-sm" (click)="measureOpen.set(true)"><app-icon name="ruler" [size]="16" />Measure again</button>
+          } @else {
+            <p class="small muted">Lay a coin next to the wound, then mark it on the photo to get the size in cm². This is what lets you track healing.</p>
+            <button type="button" class="btn btn-primary" (click)="measureOpen.set(true)"><app-icon name="ruler" [size]="18" />Measure size</button>
+          }
+        </section>
+      </div>
+    </div>
+
+    <app-measure-dialog [entry]="e" [(open)]="measureOpen" (saved)="onMeasured($event)" />
+
+    <app-modal [(open)]="lightboxOpen" title="Photo" width="min(960px, 96vw)">
+      <div class="lightbox" [style.aspect-ratio]="e.width + ' / ' + e.height">
+        <app-entry-image [entryId]="e.id" [kind]="view() === 'heat' ? 'heat' : 'photo'" fit="contain" alt="Your wound photo, enlarged" />
+      </div>
+    </app-modal>
+
+    <app-modal [(open)]="feedbackOpen" title="What is it actually?">
+      <p class="small muted">Your answer helps us find where the AI is wrong. Pick what best matches what you see.</p>
+      <div class="radios" role="radiogroup" aria-label="Correct wound type">
+        @for (l of feedbackLabels; track l) {
+          <label class="radio" [class.on]="feedbackLabel() === l"><input type="radio" name="fb" [checked]="feedbackLabel() === l" (change)="feedbackLabel.set(l)" />{{ pretty(l) }}</label>
+        }
+      </div>
+      <label class="check-row"><input type="checkbox" [checked]="feedbackConsent()" (change)="feedbackConsent.set($any($event.target).checked)" />
+        <span>You may keep this photo to review and improve the model. <span class="muted">(Optional. Without it, only your answer is saved.)</span></span></label>
+      <div class="dialog-actions"><button type="button" class="btn btn-secondary" (click)="feedbackOpen.set(false)">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="!feedbackLabel() || busy()" (click)="sendFeedback()">Send feedback</button></div>
+    </app-modal>
+
+    <app-modal [(open)]="diaryOpen" title="Edit diary">
+      <label class="toggle-row"><span><strong>Record my pain level</strong></span><span class="switch"><input type="checkbox" [checked]="dTrack()" (change)="dTrack.set($any($event.target).checked)" /><span class="track"></span></span></label>
+      @if (dTrack()) {
+        <div class="pain"><div class="label">Pain: <span class="tnum">{{ dPain() }}</span> / 10</div>
+          <input type="range" class="range" min="0" max="10" step="1" [value]="dPain()" [style.--fill.%]="dPain() * 10" (input)="dPain.set(+$any($event.target).value)" aria-label="Pain level" /></div>
+      }
+      <label class="toggle-row"><span><strong>I changed the dressing</strong></span><span class="switch"><input type="checkbox" [checked]="dDressing()" (change)="dDressing.set($any($event.target).checked)" /><span class="track"></span></span></label>
+      <div class="field"><label class="label" for="dn">Note</label><textarea id="dn" class="textarea" rows="3" maxlength="300" [ngModel]="dNote()" (ngModelChange)="dNote.set($event)"></textarea></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-secondary" (click)="diaryOpen.set(false)">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="saveDiary()">Save</button></div>
+    </app-modal>
+  }
+</div>
